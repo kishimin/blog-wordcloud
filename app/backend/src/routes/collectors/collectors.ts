@@ -1,5 +1,5 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import axios from "axios";
+import { create } from "axios";
 import { env } from "hono/adapter";
 import {
 	EntitiesQueriesSchema,
@@ -10,6 +10,11 @@ import {
 import type { Env } from "../../../../types/env";
 
 const app = new OpenAPIHono();
+
+const instance = create({
+	adapter: "fetch",
+	fetchOptions: { cache: "no-store" },
+});
 
 export const getSources = createRoute({
 	method: "get" as const,
@@ -43,7 +48,7 @@ export const getSources = createRoute({
 app.openapi(getSources, async (c) => {
 	try {
 		const { SLOPE_COLLECTOR_FAST_API_URL } = env<Env>(c);
-		const response = await axios.get<{ sources: Source[] }>(
+		const response = await instance.get<{ sources: Source[] }>(
 			`${SLOPE_COLLECTOR_FAST_API_URL}/sources`,
 		);
 		const data = response.data;
@@ -102,7 +107,7 @@ app.openapi(getEntities, async (c) => {
 		const { SLOPE_COLLECTOR_FAST_API_URL } = env<Env>(c);
 		const params = { source_id: sourceId };
 		const query = new URLSearchParams(params);
-		const response = await axios.get<{ entities: PythonEntity[] }>(
+		const response = await instance.get<{ entities: PythonEntity[] }>(
 			`${SLOPE_COLLECTOR_FAST_API_URL}/entities?${query}`,
 		);
 		const data = response.data;
