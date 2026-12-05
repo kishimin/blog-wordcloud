@@ -6,7 +6,7 @@ test("選択肢がない時disabledとなる", () => {
   render(<EntitySelect entities={[]} loading={false} />);
 
   const select = screen.getByRole("combobox", {
-    name: import.meta.env.ENTITY_JA_LABEL,
+    name: import.meta.env.VITE_ENTITY_JA_LABEL,
   });
 
   expect(select).toBeDisabled();
@@ -21,7 +21,7 @@ test("ローディング中の時disabledとなる", () => {
   );
 
   const select = screen.getByRole("combobox", {
-    name: import.meta.env.ENTITY_JA_LABEL,
+    name: import.meta.env.VITE_ENTITY_JA_LABEL,
   });
 
   expect(select).toBeDisabled();

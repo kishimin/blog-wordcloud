@@ -1,4 +1,4 @@
-import type { Source } from "../../../../../schemas/collectors/collectors";
+import type { Source } from "../../../../../../schemas/collectors/collectors";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
   NativeSelect,
@@ -16,7 +16,7 @@ export const SourceSelect = (props: Props) => {
   return (
     <Field>
       <FieldLabel htmlFor={"source-select"}>
-        {import.meta.env.SOURCE_JA_LABEL}
+        {import.meta.env.VITE_SOURCE_JA_LABEL}
       </FieldLabel>
       <NativeSelect
         id={"source-select"}

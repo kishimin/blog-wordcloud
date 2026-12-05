@@ -1,4 +1,4 @@
-import type { Entity } from "../../../../../schemas/collectors/collectors";
+import type { Entity } from "../../../../../../schemas/collectors/collectors";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
   NativeSelect,
@@ -16,7 +16,7 @@ export const EntitySelect = (props: Props) => {
   return (
     <Field>
       <FieldLabel htmlFor={"entity-select"}>
-        {import.meta.env.ENTITY_JA_LABEL}
+        {import.meta.env.VITE_ENTITY_JA_LABEL}
       </FieldLabel>
       <NativeSelect
         id={"entity-select"}

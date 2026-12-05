@@ -6,7 +6,7 @@ test("選択肢がない時disabledとなる", () => {
   render(<SourceSelect sources={[]} loading={false} />);
 
   const select = screen.getByRole("combobox", {
-    name: import.meta.env.SOURCE_JA_LABEL,
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
   });
 
   expect(select).toBeDisabled();
@@ -16,7 +16,7 @@ test("ローディング時disabledとなる", () => {
   render(<SourceSelect sources={[{ id: 1, name: "test" }]} loading={true} />);
 
   const select = screen.getByRole("combobox", {
-    name: import.meta.env.SOURCE_JA_LABEL,
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
   });
 
   expect(select).toBeDisabled();
