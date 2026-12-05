@@ -52,6 +52,7 @@ export default defineConfig({
         : undefined,
       exclude: [
         ...coverageConfigDefaults.exclude,
+        "src/components/ui/**",
         "src/main.tsx",
         "**/*.stories.{ts,tsx}",
         ".storybook/**",
