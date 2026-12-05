@@ -9,7 +9,7 @@ import globals from "globals";
 import { createCommonConfig, testFiles } from "../eslint.config.base.mjs";
 
 export default defineConfig([
-	globalIgnores(["@/components/**"]),
+	globalIgnores(["src/components/ui/**"]),
 	...createCommonConfig(import.meta.dirname, globals.browser),
 	{
 		files: ["**/*.{ts,tsx}"],
