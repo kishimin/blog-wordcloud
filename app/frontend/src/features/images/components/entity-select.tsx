@@ -7,17 +7,21 @@ import {
 
 type Props = {
   entities: Entity[];
+  loading: boolean;
 };
 
 export const EntitySelect = (props: Props) => {
-  const { entities } = props;
+  const { entities, loading } = props;
 
   return (
     <Field>
       <FieldLabel htmlFor={"entity-select"}>
         {import.meta.env.ENTITY_JA_LABEL}
       </FieldLabel>
-      <NativeSelect id={"entity-select"} disabled={entities.length < 1}>
+      <NativeSelect
+        id={"entity-select"}
+        disabled={entities.length < 1 || loading}
+      >
         {entities.map((entity) => (
           <NativeSelectOption key={entity.id} value={entity.id}>
             {entity.name}
