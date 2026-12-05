@@ -1,5 +1,15 @@
 import { Button } from "@/components/ui/button";
 
-export const DiscoverdWordsButton = () => {
-  return <Button>{"よく使う言葉を見てみる"}</Button>;
+type Props = {
+  loading: boolean;
+};
+
+export const DiscoverdWordsButton = (props: Props) => {
+  const { loading } = props;
+
+  return (
+    <Button disabled={loading}>
+      {loading ? "言葉を集めています..." : "よく使う言葉を見てみる"}
+    </Button>
+  );
 };
