@@ -22,7 +22,7 @@ test("フォームのdescriptionが表示される", () => {
   ).toBeVisible();
 });
 
-test("ソース選択が表示される", () => {
+test("Source選択が表示される", () => {
   setup();
 
   expect(
@@ -32,7 +32,7 @@ test("ソース選択が表示される", () => {
   ).toBeVisible();
 });
 
-test("エンティティ選択が表示される", () => {
+test("Entity選択が表示される", () => {
   setup();
 
   expect(
