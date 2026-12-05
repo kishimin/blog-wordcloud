@@ -1,5 +1,13 @@
-import { test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { SourceSelect } from "./source-select";
 
-test.todo("プレースホルダーが表示される");
+test("選択肢がない時disabledとなる", () => {
+  render(<SourceSelect sources={[]} />);
 
-test.todo("選択肢がない時disabledとなる");
+  const select = screen.getByRole("combobox", {
+    name: import.meta.env.SOURCE_JA_LABEL,
+  });
+
+  expect(select).toBeDisabled();
+});
