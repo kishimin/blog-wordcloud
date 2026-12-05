@@ -1,9 +1,18 @@
 import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import type { ComponentProps } from "react";
+import { describe, expect, test } from "vitest";
 import { WordDiscoveryForm } from "./word-discovery-form";
 
-const setup = () => {
-  render(<WordDiscoveryForm sources={[]} entities={[]} loading={false} />);
+type Props = ComponentProps<typeof WordDiscoveryForm>;
+
+const defaultProps: Props = {
+  sources: [],
+  entities: [],
+  loading: false,
+};
+
+const setup = (props: Partial<Props> = {}) => {
+  render(<WordDiscoveryForm {...defaultProps} {...props} />);
 };
 
 test("フォームのlegendが表示される", () => {
@@ -22,14 +31,26 @@ test("フォームのdescriptionが表示される", () => {
   ).toBeVisible();
 });
 
-test("Source選択が表示される", () => {
-  setup();
+describe("SourceSelect", () => {
+  test("選択肢がない時disabledとなる", () => {
+    setup();
 
-  expect(
-    screen.getByRole("combobox", {
+    const select = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
-    }),
-  ).toBeVisible();
+    });
+
+    expect(select).toBeDisabled();
+  });
+
+  test("ローディング時disabledとなる", () => {
+    setup({ sources: [{ id: 1, name: "test" }], loading: true });
+
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+
+    expect(select).toBeDisabled();
+  });
 });
 
 test("Entity選択が表示される", () => {
