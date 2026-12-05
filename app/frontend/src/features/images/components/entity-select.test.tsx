@@ -1,5 +1,13 @@
-import { test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { EntitySelect } from "./entity-select";
 
-test.todo("プレースホルダーが表示される");
+test("選択肢がない時disabledである", () => {
+  render(<EntitySelect entities={[]} />);
 
-test.todo("選択肢がない時disabledである");
+  const select = screen.getByRole("combobox", {
+    name: import.meta.env.ENTITY_JA_LABEL,
+  });
+
+  expect(select).toBeDisabled();
+});
