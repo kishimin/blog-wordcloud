@@ -14,10 +14,10 @@ export const SourceSelect = (props: Props) => {
 
   return (
     <Field>
-      <FieldLabel htmlFor="source-select">
+      <FieldLabel htmlFor={"source-select"}>
         {import.meta.env.SOURCE_JA_LABEL}
       </FieldLabel>
-      <NativeSelect id="source-select" disabled={sources.length < 1}>
+      <NativeSelect id={"source-select"} disabled={sources.length < 1}>
         {sources.map((source) => (
           <NativeSelectOption key={source.id} value={source.id}>
             {source.name}
