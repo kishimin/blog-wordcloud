@@ -53,14 +53,29 @@ describe("SourceSelect", () => {
   });
 });
 
-test("Entity選択が表示される", () => {
-  setup();
+describe("EntitySelect", () => {
+  test("選択肢がない時disabledとなる", () => {
+    setup();
 
-  expect(
-    screen.getByRole("combobox", {
+    const select = screen.getByRole("combobox", {
       name: import.meta.env.VITE_ENTITY_JA_LABEL,
-    }),
-  ).toBeVisible();
+    });
+
+    expect(select).toBeDisabled();
+  });
+
+  test("ローディング中の時disabledとなる", () => {
+    setup({
+      entities: [{ id: 1, isActive: false, name: "test", sourceId: 1 }],
+      loading: true,
+    });
+
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_ENTITY_JA_LABEL,
+    });
+
+    expect(select).toBeDisabled();
+  });
 });
 
 test("よく使う言葉を見てみるボタンが表示される", () => {
