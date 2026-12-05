@@ -1,7 +1,13 @@
-import { test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { DiscoverdWordsButton } from "./discovered-words-button";
 
-test.todo("よく使う言葉を見てみると表示される");
+test("よく使う言葉を見てみると表示される", () => {
+  render(<DiscoverdWordsButton />);
 
-test.todo("矢印が表示される");
+  expect(
+    screen.getByRole("button", { name: "よく使う言葉を見てみる" }),
+  ).toBeVisible();
+});
 
-test.todo("ローディング時言葉を集めています...と表示される")
+test.todo("ローディング時言葉を集めています...と表示される");
