@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -10,6 +11,7 @@ export const DiscoverdWordsButton = (props: Props) => {
   return (
     <Button disabled={loading}>
       {loading ? "言葉を集めています..." : "よく使う言葉を見てみる"}
+      <ArrowRight />
     </Button>
   );
 };
