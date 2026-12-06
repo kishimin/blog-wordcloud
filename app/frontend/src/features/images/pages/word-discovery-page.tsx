@@ -20,7 +20,7 @@ export const WordDiscoveryPage = () => {
     queryFn: listSources,
   });
   const entitiesQuery = useQuery({
-    queryKey: ["/collectors/entities"],
+    queryKey: ["/collectors/entities", sourceId],
     queryFn: sourceId ? () => listEntities(sourceId) : skipToken,
   });
   const imageMutation = useMutation({
