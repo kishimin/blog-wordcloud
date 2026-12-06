@@ -8,14 +8,15 @@ import images from "./routes/images/images";
 
 const app = new OpenAPIHono();
 
-app.use("*", async (c, next) => {
-	const { KOTOGUMO_FRONTEND_URL } = env<Env>(c);
-
-	const corsMiddlewareHandler = cors({
-		origin: KOTOGUMO_FRONTEND_URL,
-	});
-	return corsMiddlewareHandler(c, next);
-});
+app.use(
+	"*",
+	cors({
+		origin: (origin, c) => {
+			const { KOTOGUMO_FRONTEND_URL } = env<Env>(c);
+			return origin === KOTOGUMO_FRONTEND_URL ? origin : null;
+		},
+	}),
+);
 
 const getHealth = createRoute({
 	method: "get" as const,
