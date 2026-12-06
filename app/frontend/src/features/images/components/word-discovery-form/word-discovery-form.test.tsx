@@ -122,6 +122,39 @@ describe("SourceSelect", () => {
 
     expect(select).toHaveAccessibleErrorMessage("取得するのに失敗しました");
   });
+
+  test("Sourceを変更するとEntityが空になる", async () => {
+    const { user } = setup({
+      entity: { list: [{ id: 1, isActive: true, name: "test", sourceId: 1 }] },
+      source: {
+        list: [
+          { id: 1, name: "test" },
+          { id: 2, name: "test2" },
+        ],
+      },
+    });
+    const sourceSelect = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+    await user.selectOptions(
+      sourceSelect,
+      within(sourceSelect).getByRole("option", { name: "test" }),
+    );
+    const entitySelect = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_ENTITY_JA_LABEL,
+    });
+    await user.selectOptions(
+      entitySelect,
+      within(entitySelect).getByRole("option", { name: "test" }),
+    );
+
+    await user.selectOptions(
+      sourceSelect,
+      within(sourceSelect).getByRole("option", { name: "test2" }),
+    );
+
+    expect(entitySelect).toHaveValue("");
+  });
 });
 
 describe("EntitySelect", () => {

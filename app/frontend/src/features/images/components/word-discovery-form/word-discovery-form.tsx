@@ -71,6 +71,10 @@ export const WordDiscoveryForm = (props: Props) => {
                     {...field}
                     aria-invalid={fieldState.invalid || source.isError}
                     aria-errormessage={"source-select-error"}
+                    onChange={(e) => {
+                      field.onChange(e.target.value);
+                      form.resetField("entityId", { defaultValue: "" });
+                    }}
                   >
                     <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
                     {source.list.map((source) => (
