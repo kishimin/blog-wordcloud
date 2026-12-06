@@ -14,7 +14,9 @@ export const listEntities = (sourceId: string): Promise<Entity[]> =>
     })
     .then((response) => response.data);
 
-export const fetchImages = (entityId: string): Promise<GetImageResponse> =>
+export const fetchImages = (entityId: string): Promise<Blob> =>
   axios
-    .get<GetImageResponse>(`${import.meta.env.VITE_API_URL}/images/${entityId}`)
+    .get<Blob>(`${import.meta.env.VITE_API_URL}/images/${entityId}`, {
+      responseType: "blob",
+    })
     .then((response) => response.data);

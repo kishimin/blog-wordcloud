@@ -31,7 +31,7 @@ type Props = {
   };
   image: {
     isPending: boolean;
-    mutate: UseMutateFunction<File, Error, string, unknown>;
+    mutate: UseMutateFunction<Blob, Error, string, unknown>;
   };
 };
 

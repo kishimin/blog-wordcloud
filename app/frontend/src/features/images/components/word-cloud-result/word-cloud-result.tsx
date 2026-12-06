@@ -1,7 +1,5 @@
-import type { GetImageResponse } from "@kotogumo/schemas/images";
-
 type Props = {
-  image: GetImageResponse | null;
+  image: Blob | null;
 };
 
 export const WordCloudResult = (props: Props) => {
@@ -12,7 +10,7 @@ export const WordCloudResult = (props: Props) => {
       {image && (
         <img
           alt={`${import.meta.env.VITE_ENTITY_JA_LABEL}がよく使う言葉を可視化した画像`}
-          src={image.name}
+          src={URL.createObjectURL(image)}
         />
       )}
     </div>
