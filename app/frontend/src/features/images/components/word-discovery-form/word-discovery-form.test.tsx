@@ -25,6 +25,7 @@ const defaultProps: Props = {
   image: {
     isPending: false,
     mutate: vi.fn(),
+    reset: vi.fn(),
   },
 };
 
@@ -120,7 +121,7 @@ describe("SourceSelect", () => {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
 
-    expect(select).toHaveAccessibleErrorMessage("取得するのに失敗しました");
+    expect(select).toHaveAccessibleErrorMessage("取得に失敗しました");
   });
 
   test("Sourceを変更するとEntityが空になる", async () => {
@@ -233,7 +234,7 @@ describe("EntitySelect", () => {
       name: import.meta.env.VITE_ENTITY_JA_LABEL,
     });
 
-    expect(select).toHaveAccessibleErrorMessage("取得するのに失敗しました");
+    expect(select).toHaveAccessibleErrorMessage("取得に失敗しました");
   });
 });
 

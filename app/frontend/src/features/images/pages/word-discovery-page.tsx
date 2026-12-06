@@ -44,6 +44,7 @@ export const WordDiscoveryPage = () => {
         image={{
           isPending: imageMutation.isPending,
           mutate: imageMutation.mutate,
+          reset: imageMutation.reset,
         }}
       />
 

@@ -32,6 +32,7 @@ type Props = {
   image: {
     isPending: boolean;
     mutate: UseMutateFunction<Blob, Error, string, unknown>;
+    reset: () => void;
   };
 };
 
@@ -74,6 +75,7 @@ export const WordDiscoveryForm = (props: Props) => {
                     onChange={(e) => {
                       field.onChange(e.target.value);
                       form.resetField("entityId", { defaultValue: "" });
+                      image.reset();
                     }}
                   >
                     <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
@@ -88,7 +90,7 @@ export const WordDiscoveryForm = (props: Props) => {
                       id={"source-select-error"}
                       errors={[
                         source.isError
-                          ? { message: "取得するのに失敗しました" }
+                          ? { message: "取得に失敗しました" }
                           : fieldState.error,
                       ]}
                     />
@@ -111,6 +113,10 @@ export const WordDiscoveryForm = (props: Props) => {
                     {...field}
                     aria-invalid={fieldState.invalid || entity.isError}
                     aria-errormessage={"entity-select-error"}
+                    onChange={(e) => {
+                      field.onChange(e.target.value);
+                      image.reset();
+                    }}
                   >
                     <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
                     {entity.list.map((entity) => (
@@ -124,7 +130,7 @@ export const WordDiscoveryForm = (props: Props) => {
                       id={"entity-select-error"}
                       errors={[
                         entity.isError
-                          ? { message: "取得するのに失敗しました" }
+                          ? { message: "取得に失敗しました" }
                           : fieldState.error,
                       ]}
                     />
