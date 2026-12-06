@@ -1,17 +1,25 @@
+import * as path from "path";
 import { defineConfig, devices } from "@playwright/test";
+import * as dotenv from "dotenv";
+
+dotenv.config({ path: path.resolve(import.meta.dirname, ".env.test") });
+
+const baseURL = "http://127.0.0.1:4173";
 
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: false,
-  workers: 5,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: "html",
+  testMatch: /\.(small|medium|large)\.test\.ts$/,
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:4173",
-    trace: "on-first-retry",
+    baseURL,
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     {
       name: "Google Chrome",
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
@@ -33,16 +41,9 @@ export default defineConfig({
       use: { ...devices["iPhone 15"] },
     },
   ],
-  webServer: [
-    {
-      command: "bun run preview",
-      url: "http://localhost:4173",
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      command: "bun run storybook -- --ci",
-      url: "http://localhost:6006",
-      reuseExistingServer: !process.env.CI,
-    },
-  ],
+  webServer: {
+    command: "bun run dev --host 127.0.0.1 --port 4173 --strictPort",
+    url: baseURL,
+    reuseExistingServer: false,
+  },
 });
