@@ -1,4 +1,5 @@
 import type { Entity, Source } from "@kotogumo/schemas/collectors";
+import type { GetImageResponse } from "@kotogumo/schemas/images";
 import axios from "axios";
 
 export const listSources = (): Promise<Source[]> =>
@@ -11,4 +12,9 @@ export const listEntities = (sourceId: string): Promise<Entity[]> =>
     .get<Entity[]>(`${import.meta.env.VITE_API_URL}/collectors/entities`, {
       params: { sourceId },
     })
+    .then((response) => response.data);
+
+export const fetchImages = (entityId: string): Promise<GetImageResponse> =>
+  axios
+    .get<GetImageResponse>(`${import.meta.env.VITE_API_URL}/images/${entityId}`)
     .then((response) => response.data);
