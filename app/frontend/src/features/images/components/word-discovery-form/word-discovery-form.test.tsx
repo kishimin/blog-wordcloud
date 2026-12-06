@@ -262,3 +262,57 @@ describe("アラート", () => {
     ).toHaveTextContent("画像の取得に失敗しました");
   });
 });
+
+describe("順番変更", () => {
+  test("Sourceがidの降順である", async () => {
+    const { user } = setup({
+      source: {
+        list: [
+          { id: 1, name: "test" },
+          { id: 2, name: "test2" },
+        ],
+      },
+    });
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+
+    await user.click(select);
+
+    const options = within(select).getAllByRole("option");
+    const expected = ["", "test2", "test"];
+    options.forEach((option, index) => {
+      expect(option).toHaveTextContent(expected[index]);
+    });
+  });
+
+  test("Entityがnameの昇順である", async () => {
+    const { user } = setup({
+      source: { list: [{ id: 1, name: "test" }] },
+      entity: {
+        list: [
+          { id: 1, isActive: true, name: "test", sourceId: 1 },
+          { id: 2, isActive: true, name: "test2", sourceId: 1 },
+        ],
+      },
+    });
+    const sourceSelect = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+    await user.selectOptions(
+      sourceSelect,
+      await within(sourceSelect).findByRole("option", { name: "test" }),
+    );
+    const entitySelect = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_ENTITY_JA_LABEL,
+    });
+
+    await user.click(entitySelect);
+
+    const options = within(entitySelect).getAllByRole("option");
+    const expected = ["", "test", "test2"];
+    options.forEach((option, index) => {
+      expect(option).toHaveTextContent(expected[index]);
+    });
+  });
+});

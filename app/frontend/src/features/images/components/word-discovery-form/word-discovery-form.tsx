@@ -83,11 +83,13 @@ export const WordDiscoveryForm = (props: Props) => {
                       }}
                     >
                       <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
-                      {source.list.map((source) => (
-                        <NativeSelectOption key={source.id} value={source.id}>
-                          {source.name}
-                        </NativeSelectOption>
-                      ))}
+                      {source.list
+                        .toSorted((prev, next) => next.id - prev.id)
+                        .map((source) => (
+                          <NativeSelectOption key={source.id} value={source.id}>
+                            {source.name}
+                          </NativeSelectOption>
+                        ))}
                     </NativeSelect>
                     {(fieldState.invalid || source.isError) && (
                       <FieldError
@@ -123,7 +125,7 @@ export const WordDiscoveryForm = (props: Props) => {
                       }}
                     >
                       <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
-                      {entity.list.map((entity) => (
+                      {entity.list.toSorted().map((entity) => (
                         <NativeSelectOption key={entity.id} value={entity.id}>
                           {entity.name}
                         </NativeSelectOption>
