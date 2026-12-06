@@ -1,7 +1,5 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import type { Entity, Source } from "@kotogumo/schemas/collectors";
-import { Controller, useForm } from "react-hook-form";
-import { wordDiscoveryFormSchema } from "../../schemas/word-discovery-form-schema";
+import { Controller, type UseFormReturn } from "react-hook-form";
 import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { DiscoverdWordsButton } from "../discoverd-words-button/discovered-words-button";
 import {
@@ -19,17 +17,14 @@ import {
 } from "@/components/ui/native-select";
 
 type Props = {
+  form: UseFormReturn<WordDiscoveryFormValues>;
   sources: Source[];
   entities: Entity[];
   loading: boolean;
 };
 
 export const WordDiscoveryForm = (props: Props) => {
-  const { entities, loading, sources } = props;
-
-  const form = useForm<WordDiscoveryFormValues>({
-    resolver: zodResolver(wordDiscoveryFormSchema),
-  });
+  const { entities, loading, sources, form } = props;
 
   const onSubmit = (data: WordDiscoveryFormValues) => {
     console.log(data);

@@ -1,9 +1,13 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { useForm } from "react-hook-form";
 import { describe, expect, test } from "vitest";
+import { wordDiscoveryFormSchema } from "../../schemas/word-discovery-form-schema";
+import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { WordDiscoveryForm } from "./word-discovery-form";
 
-type Props = ComponentProps<typeof WordDiscoveryForm>;
+type Props = Omit<ComponentProps<typeof WordDiscoveryForm>, "form">;
 
 const defaultProps: Props = {
   sources: [],
@@ -11,8 +15,16 @@ const defaultProps: Props = {
   loading: false,
 };
 
+const TestForm = (props: Props) => {
+  const form = useForm<WordDiscoveryFormValues>({
+    resolver: zodResolver(wordDiscoveryFormSchema),
+  });
+
+  return <WordDiscoveryForm {...props} form={form} />;
+};
+
 const setup = (props: Partial<Props> = {}) => {
-  render(<WordDiscoveryForm {...defaultProps} {...props} />);
+  render(<TestForm {...defaultProps} {...props} />);
 };
 
 test("フォームのlegendが表示される", () => {

@@ -1,0 +1,14 @@
+import type { Entity, Source } from "@kotogumo/schemas/collectors";
+import axios from "axios";
+
+export const listSources = (): Promise<Source[]> =>
+  axios
+    .get<Source[]>(`${import.meta.env.VITE_API_URL}/collectors/sources`)
+    .then((response) => response.data);
+
+export const listEntities = (sourceId: string): Promise<Entity[]> =>
+  axios
+    .get<Entity[]>(`${import.meta.env.VITE_API_URL}/collectors/entities`, {
+      params: { sourceId },
+    })
+    .then((response) => response.data);
