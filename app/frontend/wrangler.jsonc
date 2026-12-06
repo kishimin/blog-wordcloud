@@ -6,9 +6,6 @@
 		"directory": "./dist",
 		"not_found_handling": "single-page-application"
 	},
-	"vars": {
-	"VITE_API_URL": "https://kotogumo-api.kishimin.workers.dev"
-	},
 	"observability": {
 		"enabled": false,
 		"head_sampling_rate": 1,
