@@ -190,7 +190,7 @@ test("Source、Entityを選択後、よく使う言葉を見てみるボタン�
 
   expect(
     await screen.findByRole("img", {
-      name: `${import.meta.env.VITE_ENTITY_JA_LABEL}さんがよく使う言葉を可視化した画像`,
+      name: `${import.meta.env.VITE_ENTITY_JA_LABEL}がよく使う言葉を可視化した画像`,
     }),
   ).toBeVisible();
 });
