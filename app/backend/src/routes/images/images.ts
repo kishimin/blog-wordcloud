@@ -62,7 +62,7 @@ app.openapi(getWordCloudImage, async (c) => {
 		return c.body(pngBuffer, 200, {
 			"Content-Type": "image/png",
 		});
-	} catch (error) {
+	} catch {
 		return c.json({ message: "外部APIの取得に失敗しました" }, 500);
 	}
 });

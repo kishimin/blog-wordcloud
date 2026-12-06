@@ -24,6 +24,8 @@ export const EntitiesQueriesSchema = z.object({
 		}),
 });
 
+export type EntitiesQueries = z.infer<typeof EntitiesQueriesSchema>;
+
 export const EntitySchema = z
 	.object({
 		id: z.number().min(1),

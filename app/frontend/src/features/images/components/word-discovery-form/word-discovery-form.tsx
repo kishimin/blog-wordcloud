@@ -1,0 +1,161 @@
+import type { Entity, Source } from "@kotogumo/schemas/collectors";
+import type { UseMutateFunction } from "@tanstack/react-query";
+import { CircleExclamationPoint } from "lucide-react";
+import { Controller, type UseFormReturn } from "react-hook-form";
+import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
+import { DiscoverdWordsButton } from "../discoverd-words-button/discovered-words-button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+
+type Props = {
+  form: UseFormReturn<WordDiscoveryFormValues>;
+  source: {
+    list: Source[];
+    isLoading: boolean;
+    isError: boolean;
+  };
+  entity: {
+    list: Entity[];
+    isLoading: boolean;
+    isError: boolean;
+  };
+  image: {
+    isPending: boolean;
+    isError: boolean;
+    mutate: UseMutateFunction<Blob, Error, string, unknown>;
+    reset: () => void;
+  };
+};
+
+export const WordDiscoveryForm = (props: Props) => {
+  const { entity, form, image, source } = props;
+
+  const onSubmit = (data: WordDiscoveryFormValues) => {
+    image.mutate(data.entityId);
+  };
+
+  return (
+    <div>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit(onSubmit)(e);
+        }}
+      >
+        <FieldGroup>
+          <FieldSet>
+            <FieldLegend>{"その人らしさを言葉で見る"}</FieldLegend>
+
+            <FieldDescription>{`${import.meta.env.VITE_ENTITY_JA_LABEL}のブログ記事から、よく使う言葉を集めて画像にします`}</FieldDescription>
+
+            <FieldGroup>
+              <Controller
+                name={"sourceId"}
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="source-select">
+                      {import.meta.env.VITE_SOURCE_JA_LABEL}
+                    </FieldLabel>
+                    <NativeSelect
+                      id={"source-select"}
+                      disabled={source.list.length < 1 || source.isLoading}
+                      {...field}
+                      aria-invalid={fieldState.invalid || source.isError}
+                      aria-errormessage={"source-select-error"}
+                      onChange={(e) => {
+                        field.onChange(e.target.value);
+                        form.resetField("entityId", { defaultValue: "" });
+                        image.reset();
+                      }}
+                    >
+                      <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
+                      {source.list.map((source) => (
+                        <NativeSelectOption key={source.id} value={source.id}>
+                          {source.name}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                    {(fieldState.invalid || source.isError) && (
+                      <FieldError
+                        id={"source-select-error"}
+                        errors={[
+                          source.isError
+                            ? { message: "取得に失敗しました" }
+                            : fieldState.error,
+                        ]}
+                      />
+                    )}
+                  </Field>
+                )}
+              />
+
+              <Controller
+                name={"entityId"}
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="entity-select">
+                      {import.meta.env.VITE_ENTITY_JA_LABEL}
+                    </FieldLabel>
+                    <NativeSelect
+                      id={"entity-select"}
+                      disabled={entity.list.length < 1 || entity.isLoading}
+                      {...field}
+                      aria-invalid={fieldState.invalid || entity.isError}
+                      aria-errormessage={"entity-select-error"}
+                      onChange={(e) => {
+                        field.onChange(e.target.value);
+                        image.reset();
+                      }}
+                    >
+                      <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
+                      {entity.list.map((entity) => (
+                        <NativeSelectOption key={entity.id} value={entity.id}>
+                          {entity.name}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                    {(fieldState.invalid || entity.isError) && (
+                      <FieldError
+                        id={"entity-select-error"}
+                        errors={[
+                          entity.isError
+                            ? { message: "取得に失敗しました" }
+                            : fieldState.error,
+                        ]}
+                      />
+                    )}
+                  </Field>
+                )}
+              />
+
+              <DiscoverdWordsButton isPending={image.isPending} />
+            </FieldGroup>
+          </FieldSet>
+        </FieldGroup>
+      </form>
+
+      {image.isError && (
+        <Alert aria-labelledby={"error-alert"}>
+          <CircleExclamationPoint />
+          <AlertTitle id={"error-alert"}>{"画像取得エラー"}</AlertTitle>
+          <AlertDescription>{"画像の取得に失敗しました"}</AlertDescription>
+        </Alert>
+      )}
+    </div>
+  );
+};

@@ -1,9 +1,22 @@
 import { swaggerUI } from "@hono/swagger-ui";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { env } from "hono/adapter";
+import { cors } from "hono/cors";
+import type { Env } from "../../types/env";
 import collectors from "./routes/collectors/collectors";
 import images from "./routes/images/images";
 
 const app = new OpenAPIHono();
+
+app.use(
+	"*",
+	cors({
+		origin: (origin, c) => {
+			const { KOTOGUMO_FRONTEND_URL } = env<Env>(c);
+			return origin === KOTOGUMO_FRONTEND_URL ? origin : null;
+		},
+	}),
+);
 
 const getHealth = createRoute({
 	method: "get" as const,
