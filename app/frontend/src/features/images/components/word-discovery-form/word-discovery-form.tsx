@@ -1,8 +1,10 @@
 import type { Entity, Source } from "@kotogumo/schemas/collectors";
 import type { UseMutateFunction } from "@tanstack/react-query";
+import { CircleExclamationPoint } from "lucide-react";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { DiscoverdWordsButton } from "../discoverd-words-button/discovered-words-button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Field,
   FieldDescription,
@@ -16,8 +18,6 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { CircleExclamationPoint } from "lucide-react";
 
 type Props = {
   form: UseFormReturn<WordDiscoveryFormValues>;
