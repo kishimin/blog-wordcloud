@@ -4,7 +4,7 @@ import * as dotenv from "dotenv";
 
 dotenv.config({ path: path.resolve(import.meta.dirname, ".env.test") });
 
-const baseURL = "http://127.0.0.1:4173";
+const baseURL = "http://127.0.0.1:5173";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -41,9 +41,9 @@ export default defineConfig({
       use: { ...devices["iPhone 15"] },
     },
   ],
-  webServer: {
-    command: "bun run dev --host 127.0.0.1 --port 4173 --strictPort",
-    url: baseURL,
-    reuseExistingServer: false,
-  },
+  // webServer: {
+  //   command: "bun run dev --host 127.0.0.1 --port 5173 --strictPort",
+  //   url: baseURL,
+  //   reuseExistingServer: false,
+  // },
 });
