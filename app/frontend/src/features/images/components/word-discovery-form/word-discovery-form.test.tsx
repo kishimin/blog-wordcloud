@@ -2,24 +2,28 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { useForm } from "react-hook-form";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { wordDiscoveryFormSchema } from "../../schemas/word-discovery-form-schema";
 import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { WordDiscoveryForm } from "./word-discovery-form";
 
 type Props = Omit<ComponentProps<typeof WordDiscoveryForm>, "form">;
+type SetupProps = { [Key in keyof Props]?: Partial<Props[Key]> };
 
 const defaultProps: Props = {
   source: {
     list: [],
-    loading: false,
+    isLoading: false,
+    isError: false,
   },
   entity: {
     list: [],
-    loading: false,
+    isLoading: false,
+    isError: false,
   },
   image: {
-    loading: false,
+    isPending: false,
+    mutate: vi.fn(),
   },
 };
 
@@ -31,8 +35,14 @@ const TestForm = (props: Props) => {
   return <WordDiscoveryForm {...props} form={form} />;
 };
 
-const setup = (props: Partial<Props> = {}) => {
-  render(<TestForm {...defaultProps} {...props} />);
+const setup = ({ source, entity, image }: SetupProps = {}) => {
+  render(
+    <TestForm
+      source={{ ...defaultProps.source, ...source }}
+      entity={{ ...defaultProps.entity, ...entity }}
+      image={{ ...defaultProps.image, ...image }}
+    />,
+  );
 };
 
 test("フォームのlegendが表示される", () => {
@@ -63,7 +73,7 @@ describe("SourceSelect", () => {
   });
 
   test("Source一覧取得ローディング時disabledとなる", () => {
-    setup({ source: { list: [{ id: 1, name: "test" }], loading: true } });
+    setup({ source: { list: [{ id: 1, name: "test" }], isLoading: true } });
 
     const select = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
@@ -72,7 +82,25 @@ describe("SourceSelect", () => {
     expect(select).toBeDisabled();
   });
 
-  test.todo("Source一覧取得エラー時disabledとなる");
+  test("Source一覧取得エラー時disabledとなる", () => {
+    setup({ source: { isError: true } });
+
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+
+    expect(select).toBeDisabled();
+  });
+
+  test("Source一覧取得エラー時エラー文が表示される", () => {
+    setup({ source: { isError: true } });
+
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+
+    expect(select).toHaveAccessibleErrorMessage("取得するのに失敗しました");
+  });
 });
 
 describe("EntitySelect", () => {
@@ -90,7 +118,7 @@ describe("EntitySelect", () => {
     setup({
       entity: {
         list: [{ id: 1, isActive: false, name: "test", sourceId: 1 }],
-        loading: true,
+        isLoading: true,
       },
     });
 
@@ -101,7 +129,33 @@ describe("EntitySelect", () => {
     expect(select).toBeDisabled();
   });
 
-  test.todo("Entity取得エラー時disabledとなる");
+  test("Entity取得エラー時disabledとなる", () => {
+    setup({
+      entity: {
+        isError: true,
+      },
+    });
+
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_ENTITY_JA_LABEL,
+    });
+
+    expect(select).toBeDisabled();
+  });
+
+  test("Entity取得エラー時エラー文が表示される", () => {
+    setup({
+      entity: {
+        isError: true,
+      },
+    });
+
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_ENTITY_JA_LABEL,
+    });
+
+    expect(select).toHaveAccessibleErrorMessage("取得するのに失敗しました");
+  });
 });
 
 test("よく使う言葉を見てみるボタンが表示される", () => {

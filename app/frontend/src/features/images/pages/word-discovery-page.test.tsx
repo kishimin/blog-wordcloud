@@ -82,6 +82,59 @@ test("Sourceを選択するとEntity一覧を取得できる", async () => {
   ).toBeVisible();
 });
 
-test.todo(
-  "Source、Entityを選択後、よく使う言葉を見てみるボタンをクリックすると画像取得APIを叩く",
-);
+test("Source、Entityを選択後、よく使う言葉を見てみるボタンをクリックすると画像が表示される", async () => {
+  worker.use(
+    http.get("*/collectors/sources", () =>
+      HttpResponse.json([{ id: 1, name: "test" }]),
+    ),
+  );
+  worker.use(
+    http.get("*/collectors/entities", ({ request }) => {
+      const sourceId = new URL(request.url).searchParams.get("sourceId");
+
+      if (sourceId !== "1") {
+        return HttpResponse.json(
+          { message: "Expected sourceId=1" },
+          { status: 400 },
+        );
+      }
+
+      return HttpResponse.json([
+        { id: 1, name: "test", isActive: true, sourceId: 1 },
+      ]);
+    }),
+  );
+  worker.use(
+    http.get<{ entityId: string }>("*/images/:entityId", () => {
+      return HttpResponse.json(new ArrayBuffer());
+    }),
+  );
+  const { user } = setup();
+  const sourceSelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
+  });
+  const entitySelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_ENTITY_JA_LABEL,
+  });
+
+  await user.selectOptions(
+    sourceSelect,
+    await within(sourceSelect).findByRole("option", { name: "test" }),
+  );
+  await waitFor(() => {
+    expect(entitySelect).toBeEnabled();
+  });
+  await user.selectOptions(
+    entitySelect,
+    await within(entitySelect).findByRole("option", { name: "test" }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "よく使う言葉を見てみる" }),
+  );
+
+  expect(
+    await screen.findByRole("img", {
+      name: `${import.meta.env.VITE_ENTITY_JA_LABEL}さんがよく使う言葉を可視化した画像`,
+    }),
+  ).toBeVisible();
+});

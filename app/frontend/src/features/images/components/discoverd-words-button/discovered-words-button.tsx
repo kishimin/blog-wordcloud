@@ -2,15 +2,15 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Props = {
-  loading: boolean;
+  isPending: boolean;
 };
 
 export const DiscoverdWordsButton = (props: Props) => {
-  const { loading } = props;
+  const { isPending } = props;
 
   return (
-    <Button disabled={loading}>
-      {loading ? "言葉を集めています..." : "よく使う言葉を見てみる"}
+    <Button type={"submit"} disabled={isPending}>
+      {isPending ? "言葉を集めています..." : "よく使う言葉を見てみる"}
       <ArrowRight />
     </Button>
   );

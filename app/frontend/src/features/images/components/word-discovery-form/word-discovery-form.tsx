@@ -15,19 +15,23 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import type { UseMutateFunction } from "@tanstack/react-query";
 
 type Props = {
   form: UseFormReturn<WordDiscoveryFormValues>;
   source: {
     list: Source[];
-    loading: boolean;
+    isLoading: boolean;
+    isError: boolean;
   };
   entity: {
     list: Entity[];
-    loading: boolean;
+    isLoading: boolean;
+    isError: boolean;
   };
   image: {
-    loading: boolean;
+    isPending: boolean;
+    mutate: UseMutateFunction<File, Error, string, unknown>;
   };
 };
 
@@ -35,11 +39,17 @@ export const WordDiscoveryForm = (props: Props) => {
   const { entity, form, image, source } = props;
 
   const onSubmit = (data: WordDiscoveryFormValues) => {
-    console.log(data);
+    image.mutate(data.entityId);
   };
 
   return (
-    <form onSubmit={void form.handleSubmit(onSubmit)}>
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void form.handleSubmit(onSubmit)(e);
+      }}
+    >
       <FieldGroup>
         <FieldSet>
           <FieldLegend>{"その人らしさを言葉で見る"}</FieldLegend>
@@ -57,8 +67,10 @@ export const WordDiscoveryForm = (props: Props) => {
                   </FieldLabel>
                   <NativeSelect
                     id={"source-select"}
-                    disabled={source.list.length < 1 || source.loading}
+                    disabled={source.list.length < 1 || source.isLoading}
                     {...field}
+                    aria-invalid={fieldState.invalid || source.isError}
+                    aria-errormessage={"source-select-error"}
                   >
                     {source.list.map((source) => (
                       <NativeSelectOption key={source.id} value={source.id}>
@@ -66,8 +78,14 @@ export const WordDiscoveryForm = (props: Props) => {
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+                  {(fieldState.invalid || source.isError) && (
+                    <FieldError
+                      id={"source-select-error"}
+                      errors={[
+                        fieldState.error,
+                        { message: "取得するのに失敗しました" },
+                      ]}
+                    />
                   )}
                 </Field>
               )}
@@ -83,8 +101,10 @@ export const WordDiscoveryForm = (props: Props) => {
                   </FieldLabel>
                   <NativeSelect
                     id={"entity-select"}
-                    disabled={entity.list.length < 1 || entity.loading}
+                    disabled={entity.list.length < 1 || entity.isLoading}
                     {...field}
+                    aria-invalid={fieldState.invalid || entity.isError}
+                    aria-errormessage={"entity-select-error"}
                   >
                     {entity.list.map((entity) => (
                       <NativeSelectOption key={entity.id} value={entity.id}>
@@ -92,14 +112,20 @@ export const WordDiscoveryForm = (props: Props) => {
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+                  {(fieldState.invalid || entity.isError) && (
+                    <FieldError
+                      id={"entity-select-error"}
+                      errors={[
+                        fieldState.error,
+                        { message: "取得するのに失敗しました" },
+                      ]}
+                    />
                   )}
                 </Field>
               )}
             />
 
-            <DiscoverdWordsButton loading={image.loading} />
+            <DiscoverdWordsButton isPending={image.isPending} />
           </FieldGroup>
         </FieldSet>
       </FieldGroup>
