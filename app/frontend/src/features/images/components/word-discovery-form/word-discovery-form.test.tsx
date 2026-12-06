@@ -10,9 +10,17 @@ import { WordDiscoveryForm } from "./word-discovery-form";
 type Props = Omit<ComponentProps<typeof WordDiscoveryForm>, "form">;
 
 const defaultProps: Props = {
-  sources: [],
-  entities: [],
-  loading: false,
+  source: {
+    list: [],
+    loading: false,
+  },
+  entity: {
+    list: [],
+    loading: false,
+  },
+  image: {
+    loading: false,
+  },
 };
 
 const TestForm = (props: Props) => {
@@ -54,8 +62,8 @@ describe("SourceSelect", () => {
     expect(select).toBeDisabled();
   });
 
-  test("ローディング時disabledとなる", () => {
-    setup({ sources: [{ id: 1, name: "test" }], loading: true });
+  test("Source一覧取得ローディング時disabledとなる", () => {
+    setup({ source: { list: [{ id: 1, name: "test" }], loading: true } });
 
     const select = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
@@ -63,6 +71,8 @@ describe("SourceSelect", () => {
 
     expect(select).toBeDisabled();
   });
+
+  test.todo("Source一覧取得エラー時disabledとなる");
 });
 
 describe("EntitySelect", () => {
@@ -76,10 +86,12 @@ describe("EntitySelect", () => {
     expect(select).toBeDisabled();
   });
 
-  test("ローディング中の時disabledとなる", () => {
+  test("Entity一覧取得ローディング中の時disabledとなる", () => {
     setup({
-      entities: [{ id: 1, isActive: false, name: "test", sourceId: 1 }],
-      loading: true,
+      entity: {
+        list: [{ id: 1, isActive: false, name: "test", sourceId: 1 }],
+        loading: true,
+      },
     });
 
     const select = screen.getByRole("combobox", {
@@ -88,6 +100,8 @@ describe("EntitySelect", () => {
 
     expect(select).toBeDisabled();
   });
+
+  test.todo("Entity取得エラー時disabledとなる");
 });
 
 test("よく使う言葉を見てみるボタンが表示される", () => {

@@ -18,13 +18,21 @@ import {
 
 type Props = {
   form: UseFormReturn<WordDiscoveryFormValues>;
-  sources: Source[];
-  entities: Entity[];
-  loading: boolean;
+  source: {
+    list: Source[];
+    loading: boolean;
+  };
+  entity: {
+    list: Entity[];
+    loading: boolean;
+  };
+  image: {
+    loading: boolean;
+  };
 };
 
 export const WordDiscoveryForm = (props: Props) => {
-  const { entities, loading, sources, form } = props;
+  const { entity, form, image, source } = props;
 
   const onSubmit = (data: WordDiscoveryFormValues) => {
     console.log(data);
@@ -49,10 +57,10 @@ export const WordDiscoveryForm = (props: Props) => {
                   </FieldLabel>
                   <NativeSelect
                     id={"source-select"}
-                    disabled={sources.length < 1 || loading}
+                    disabled={source.list.length < 1 || source.loading}
                     {...field}
                   >
-                    {sources.map((source) => (
+                    {source.list.map((source) => (
                       <NativeSelectOption key={source.id} value={source.id}>
                         {source.name}
                       </NativeSelectOption>
@@ -75,10 +83,10 @@ export const WordDiscoveryForm = (props: Props) => {
                   </FieldLabel>
                   <NativeSelect
                     id={"entity-select"}
-                    disabled={entities.length < 1 || loading}
+                    disabled={entity.list.length < 1 || entity.loading}
                     {...field}
                   >
-                    {entities.map((entity) => (
+                    {entity.list.map((entity) => (
                       <NativeSelectOption key={entity.id} value={entity.id}>
                         {entity.name}
                       </NativeSelectOption>
@@ -91,7 +99,7 @@ export const WordDiscoveryForm = (props: Props) => {
               )}
             />
 
-            <DiscoverdWordsButton loading={loading} />
+            <DiscoverdWordsButton loading={image.loading} />
           </FieldGroup>
         </FieldSet>
       </FieldGroup>

@@ -27,9 +27,15 @@ export const WordDiscoveryPage = () => {
   return (
     <WordDiscoveryForm
       form={form}
-      entities={entitiesQuery.data ?? []}
-      sources={sourcesQuery.data ?? []}
-      loading={false}
+      entity={{
+        list: entitiesQuery.data ?? [],
+        loading: entitiesQuery.isLoading,
+      }}
+      source={{
+        list: sourcesQuery.data ?? [],
+        loading: sourcesQuery.isLoading,
+      }}
+      image={{ loading: false }}
     />
   );
 };
