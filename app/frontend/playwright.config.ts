@@ -13,6 +13,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],
+  workers: 1,
   use: {
     baseURL,
     trace: "retain-on-failure",
@@ -41,9 +42,4 @@ export default defineConfig({
       use: { ...devices["iPhone 15"] },
     },
   ],
-  // webServer: {
-  //   command: "bun run dev --host 127.0.0.1 --port 5173 --strictPort",
-  //   url: baseURL,
-  //   reuseExistingServer: false,
-  // },
 });
