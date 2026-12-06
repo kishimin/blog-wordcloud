@@ -3,26 +3,24 @@ import { expect, test } from "@playwright/test";
 test("SourceとEntityを選ぶと、そのEntityのよく使う言葉をまとめた画像が表示される", async ({
   page,
 }) => {
-  await test.step("navigate", () => {
-    page.goto("/");
+  await test.step("navigate", async () => {
+    await page.goto("/");
   });
 
   await test.step("Select Source", async () => {
     await page
       .getByRole("combobox", { name: process.env.VITE_SOURCE_JA_LABEL })
-      .click();
-
-    await page
-      .getByRole("option", { name: process.env.VITE_SOURCE_OPTION_NAME })
-      .click();
+      .selectOption({ label: process.env.VITE_SOURCE_OPTION_NAME });
   });
   await test.step("Select Entity", async () => {
-    await page
-      .getByRole("combobox", { name: process.env.VITE_ENTITY_JA_LABEL })
-      .click();
-    await page
-      .getByRole("option", { name: process.env.VITE_ENTITY_OPTION_NAME })
-      .click();
+    const entitySelect = page.getByRole("combobox", {
+      name: process.env.VITE_ENTITY_JA_LABEL,
+    });
+
+    await expect(entitySelect).toBeEnabled();
+    await entitySelect.selectOption({
+      label: process.env.VITE_ENTITY_OPTION_NAME,
+    });
   });
 
   await page.getByRole("button", { name: "よく使う言葉を見てみる" }).click();
