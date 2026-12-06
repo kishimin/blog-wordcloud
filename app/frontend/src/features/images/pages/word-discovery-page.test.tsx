@@ -7,7 +7,9 @@ import { WordDiscoveryPage } from "./word-discovery-page";
 import { worker } from "@/mocks/browser";
 
 const setup = () => {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const user = userEvent.setup();
 
   render(
@@ -35,6 +37,44 @@ test("初期取得時Source一覧を取得できる", async () => {
   expect(
     await within(sourceSelect).findByRole("option", { name: "test" }),
   ).toBeVisible();
+});
+
+test("Source一覧の取得に失敗するとグループ欄にエラーが表示される", async () => {
+  worker.use(
+    http.get("*/collectors/sources", () => new HttpResponse(null, { status: 500 })),
+  );
+  setup();
+
+  const sourceSelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
+  });
+  expect(await screen.findByText("取得するのに失敗しました")).toBeVisible();
+  expect(sourceSelect).toHaveAttribute("aria-invalid", "true");
+  expect(sourceSelect).toBeDisabled();
+});
+
+test("Entity一覧の取得失敗はグループ欄をエラーにしない", async () => {
+  worker.use(
+    http.get("*/collectors/sources", () =>
+      HttpResponse.json([{ id: 1, name: "test" }]),
+    ),
+    http.get("*/collectors/entities", () => new HttpResponse(null, { status: 500 })),
+  );
+  const { user } = setup();
+  const sourceSelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
+  });
+  const entitySelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_ENTITY_JA_LABEL,
+  });
+
+  await user.selectOptions(
+    sourceSelect,
+    await within(sourceSelect).findByRole("option", { name: "test" }),
+  );
+
+  await waitFor(() => expect(entitySelect).toHaveAttribute("aria-invalid", "true"));
+  expect(sourceSelect).toHaveAttribute("aria-invalid", "false");
 });
 
 test("Source選択の初期値は空である", () => {

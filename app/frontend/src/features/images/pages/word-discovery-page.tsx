@@ -39,7 +39,7 @@ export const WordDiscoveryPage = () => {
         source={{
           list: sourcesQuery.data ?? [],
           isLoading: sourcesQuery.isLoading,
-          isError: entitiesQuery.isError,
+          isError: sourcesQuery.isError,
         }}
         image={{
           isPending: imageMutation.isPending,
