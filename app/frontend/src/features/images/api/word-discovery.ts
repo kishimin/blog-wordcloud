@@ -1,5 +1,4 @@
 import type { Entity, Source } from "@kotogumo/schemas/collectors";
-import type { GetImageResponse } from "@kotogumo/schemas/images";
 import axios from "axios";
 
 export const listSources = (): Promise<Source[]> =>
