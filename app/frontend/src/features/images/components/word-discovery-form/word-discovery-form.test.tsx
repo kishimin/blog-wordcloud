@@ -23,6 +23,7 @@ const defaultProps: Props = {
     isError: false,
   },
   image: {
+    isError: false,
     isPending: false,
     mutate: vi.fn(),
     reset: vi.fn(),
@@ -244,4 +245,20 @@ test("よく使う言葉を見てみるボタンが表示される", () => {
   expect(
     screen.getByRole("button", { name: "よく使う言葉を見てみる" }),
   ).toBeVisible();
+});
+
+describe("アラート", () => {
+  test("画像の取得に失敗した時アラートが表示される", () => {
+    setup({ image: { isError: true } });
+
+    expect(screen.getByRole("alert", { name: "画像取得エラー" })).toBeVisible();
+  });
+
+  test("アラートの内容が表示される", () => {
+    setup({ image: { isError: true } });
+
+    expect(
+      screen.getByRole("alert", { name: "画像取得エラー" }),
+    ).toHaveTextContent("画像の取得に失敗しました");
+  });
 });
