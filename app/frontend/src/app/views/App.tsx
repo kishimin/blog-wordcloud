@@ -1,6 +1,6 @@
 import { RouterProvider } from "@tanstack/react-router";
-import { AppProvider } from "../providers/provider";
 import { router } from "../lib/router";
+import { AppProvider } from "../providers/provider";
 
 const App = () => {
   return (

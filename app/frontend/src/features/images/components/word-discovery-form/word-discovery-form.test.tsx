@@ -1,12 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { describe, expect, test, vi } from "vitest";
 import { wordDiscoveryFormSchema } from "../../schemas/word-discovery-form-schema";
 import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { WordDiscoveryForm } from "./word-discovery-form";
-import userEvent from "@testing-library/user-event";
 
 type Props = Omit<ComponentProps<typeof WordDiscoveryForm>, "form">;
 type SetupProps = { [Key in keyof Props]?: Partial<Props[Key]> };

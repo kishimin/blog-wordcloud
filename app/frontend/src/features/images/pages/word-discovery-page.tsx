@@ -2,10 +2,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { skipToken, useMutation, useQuery } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { fetchImages, listEntities, listSources } from "../api/word-discovery";
+import { WordCloudResult } from "../components/word-cloud-result/word-cloud-result";
 import { WordDiscoveryForm } from "../components/word-discovery-form/word-discovery-form";
 import { wordDiscoveryFormSchema } from "../schemas/word-discovery-form-schema";
 import type { WordDiscoveryFormValues } from "../types/word-discovery-form";
-import { WordCloudResult } from "../components/word-cloud-result/word-cloud-result";
 
 export const WordDiscoveryPage = () => {
   const form = useForm<WordDiscoveryFormValues>({

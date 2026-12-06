@@ -1,4 +1,5 @@
 import type { Entity, Source } from "@kotogumo/schemas/collectors";
+import type { UseMutateFunction } from "@tanstack/react-query";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { DiscoverdWordsButton } from "../discoverd-words-button/discovered-words-button";
@@ -15,7 +16,6 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import type { UseMutateFunction } from "@tanstack/react-query";
 
 type Props = {
   form: UseFormReturn<WordDiscoveryFormValues>;
