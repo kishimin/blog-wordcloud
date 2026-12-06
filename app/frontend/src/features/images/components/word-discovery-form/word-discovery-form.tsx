@@ -87,8 +87,9 @@ export const WordDiscoveryForm = (props: Props) => {
                     <FieldError
                       id={"source-select-error"}
                       errors={[
-                        fieldState.error,
-                        { message: "取得するのに失敗しました" },
+                        source.isError
+                          ? { message: "取得するのに失敗しました" }
+                          : fieldState.error,
                       ]}
                     />
                   )}
@@ -122,8 +123,9 @@ export const WordDiscoveryForm = (props: Props) => {
                     <FieldError
                       id={"entity-select-error"}
                       errors={[
-                        fieldState.error,
-                        { message: "取得するのに失敗しました" },
+                        entity.isError
+                          ? { message: "取得するのに失敗しました" }
+                          : fieldState.error,
                       ]}
                     />
                   )}

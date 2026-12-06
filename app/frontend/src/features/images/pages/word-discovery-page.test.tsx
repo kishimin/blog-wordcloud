@@ -41,7 +41,10 @@ test("初期取得時Source一覧を取得できる", async () => {
 
 test("Source一覧の取得に失敗するとグループ欄にエラーが表示される", async () => {
   worker.use(
-    http.get("*/collectors/sources", () => new HttpResponse(null, { status: 500 })),
+    http.get(
+      "*/collectors/sources",
+      () => new HttpResponse(null, { status: 500 }),
+    ),
   );
   setup();
 
@@ -58,7 +61,10 @@ test("Entity一覧の取得失敗はグループ欄をエラーにしない", as
     http.get("*/collectors/sources", () =>
       HttpResponse.json([{ id: 1, name: "test" }]),
     ),
-    http.get("*/collectors/entities", () => new HttpResponse(null, { status: 500 })),
+    http.get(
+      "*/collectors/entities",
+      () => new HttpResponse(null, { status: 500 }),
+    ),
   );
   const { user } = setup();
   const sourceSelect = screen.getByRole("combobox", {
@@ -73,7 +79,9 @@ test("Entity一覧の取得失敗はグループ欄をエラーにしない", as
     await within(sourceSelect).findByRole("option", { name: "test" }),
   );
 
-  await waitFor(() => expect(entitySelect).toHaveAttribute("aria-invalid", "true"));
+  await waitFor(() =>
+    expect(entitySelect).toHaveAttribute("aria-invalid", "true"),
+  );
   expect(sourceSelect).toHaveAttribute("aria-invalid", "false");
 });
 
@@ -233,4 +241,62 @@ test("Source、Entityを選択後、よく使う言葉を見てみるボタン�
       name: `${import.meta.env.VITE_ENTITY_JA_LABEL}がよく使う言葉を可視化した画像`,
     }),
   ).toBeVisible();
+});
+
+test("Sourceを選択せずによく使う言葉を見てみるボタンをクリックするとエラーが表示される", async () => {
+  worker.use(
+    http.get("*/collectors/sources", () =>
+      HttpResponse.json([{ id: 1, name: "test" }]),
+    ),
+  );
+  const { user } = setup();
+  const sourceSelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
+  });
+
+  await user.click(
+    screen.getByRole("button", { name: "よく使う言葉を見てみる" }),
+  );
+
+  expect(sourceSelect).toHaveAccessibleErrorMessage("選択してください");
+});
+
+test("Entityを選択せずによく使う言葉を見てみるボタンをクリックするとエラーが表示される", async () => {
+  worker.use(
+    http.get("*/collectors/sources", () =>
+      HttpResponse.json([{ id: 1, name: "test" }]),
+    ),
+    http.get("*/collectors/entities", ({ request }) => {
+      const sourceId = new URL(request.url).searchParams.get("sourceId");
+
+      if (sourceId !== "1") {
+        return HttpResponse.json(
+          { message: "Expected sourceId=1" },
+          { status: 400 },
+        );
+      }
+
+      return HttpResponse.json([
+        { id: 1, name: "test", isActive: true, sourceId: 1 },
+      ]);
+    }),
+  );
+  const { user } = setup();
+  const sourceSelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
+  });
+
+  await user.selectOptions(
+    sourceSelect,
+    await within(sourceSelect).findByRole("option", { name: "test" }),
+  );
+
+  await user.click(
+    screen.getByRole("button", { name: "よく使う言葉を見てみる" }),
+  );
+
+  const entitySelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_ENTITY_JA_LABEL,
+  });
+  expect(entitySelect).toHaveAccessibleErrorMessage("選択してください");
 });
