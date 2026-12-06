@@ -72,6 +72,7 @@ export const WordDiscoveryForm = (props: Props) => {
                     aria-invalid={fieldState.invalid || source.isError}
                     aria-errormessage={"source-select-error"}
                   >
+                    <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
                     {source.list.map((source) => (
                       <NativeSelectOption key={source.id} value={source.id}>
                         {source.name}
@@ -106,6 +107,7 @@ export const WordDiscoveryForm = (props: Props) => {
                     aria-invalid={fieldState.invalid || entity.isError}
                     aria-errormessage={"entity-select-error"}
                   >
+                    <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
                     {entity.list.map((entity) => (
                       <NativeSelectOption key={entity.id} value={entity.id}>
                         {entity.name}

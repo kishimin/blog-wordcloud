@@ -37,6 +37,20 @@ test("初期取得時Source一覧を取得できる", async () => {
   ).toBeVisible();
 });
 
+test("Source選択の初期値は空である", () => {
+  worker.use(
+    http.get("*/collectors/sources", () =>
+      HttpResponse.json([{ id: 1, name: "test" }]),
+    ),
+  );
+  setup();
+  const sourceSelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
+  });
+
+  expect(sourceSelect).toHaveValue("");
+});
+
 test("Sourceを選択するとEntity一覧を取得できる", async () => {
   worker.use(
     http.get("*/collectors/sources", () =>
@@ -80,6 +94,48 @@ test("Sourceを選択するとEntity一覧を取得できる", async () => {
   expect(
     await within(entitySelect).findByRole("option", { name: "test" }),
   ).toBeVisible();
+});
+
+test("Entity選択の初期値は空である", async () => {
+  worker.use(
+    http.get("*/collectors/sources", () =>
+      HttpResponse.json([{ id: 1, name: "test" }]),
+    ),
+  );
+  worker.use(
+    http.get("*/collectors/entities", ({ request }) => {
+      const sourceId = new URL(request.url).searchParams.get("sourceId");
+
+      if (sourceId !== "1") {
+        return HttpResponse.json(
+          { message: "Expected sourceId=1" },
+          { status: 400 },
+        );
+      }
+
+      return HttpResponse.json([
+        { id: 1, name: "test", isActive: true, sourceId: 1 },
+      ]);
+    }),
+  );
+  const { user } = setup();
+  const sourceSelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_SOURCE_JA_LABEL,
+  });
+  const entitySelect = screen.getByRole("combobox", {
+    name: import.meta.env.VITE_ENTITY_JA_LABEL,
+  });
+  expect(entitySelect).toBeDisabled();
+
+  await user.selectOptions(
+    sourceSelect,
+    await within(sourceSelect).findByRole("option", { name: "test" }),
+  );
+
+  await waitFor(() => {
+    expect(entitySelect).toBeEnabled();
+  });
+  expect(entitySelect).toHaveValue("");
 });
 
 test("Source、Entityを選択後、よく使う言葉を見てみるボタンをクリックすると画像が表示される", async () => {

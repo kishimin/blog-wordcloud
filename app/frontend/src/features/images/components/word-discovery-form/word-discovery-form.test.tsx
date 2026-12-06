@@ -1,11 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { describe, expect, test, vi } from "vitest";
 import { wordDiscoveryFormSchema } from "../../schemas/word-discovery-form-schema";
 import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { WordDiscoveryForm } from "./word-discovery-form";
+import userEvent from "@testing-library/user-event";
 
 type Props = Omit<ComponentProps<typeof WordDiscoveryForm>, "form">;
 type SetupProps = { [Key in keyof Props]?: Partial<Props[Key]> };
@@ -36,6 +37,8 @@ const TestForm = (props: Props) => {
 };
 
 const setup = ({ source, entity, image }: SetupProps = {}) => {
+  const user = userEvent.setup();
+
   render(
     <TestForm
       source={{ ...defaultProps.source, ...source }}
@@ -43,6 +46,8 @@ const setup = ({ source, entity, image }: SetupProps = {}) => {
       image={{ ...defaultProps.image, ...image }}
     />,
   );
+
+  return { user };
 };
 
 test("フォームのlegendが表示される", () => {
@@ -62,6 +67,22 @@ test("フォームのdescriptionが表示される", () => {
 });
 
 describe("SourceSelect", () => {
+  test("空とAPIから取得したSource一覧の選択肢が表示される", async () => {
+    const { user } = setup({ source: { list: [{ id: 1, name: "test" }] } });
+
+    const select = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+
+    await user.click(select);
+
+    const options = within(select).getAllByRole("option");
+    const expected = ["", "test"];
+    options.forEach((option, index) => {
+      expect(option).toHaveTextContent(expected[index]);
+    });
+  });
+
   test("選択肢がない時disabledとなる", () => {
     setup();
 
@@ -104,6 +125,31 @@ describe("SourceSelect", () => {
 });
 
 describe("EntitySelect", () => {
+  test("Source選択後空とAPIから取得したEntity一覧の選択肢が表示される", async () => {
+    const { user } = setup({
+      source: { list: [{ id: 1, name: "test" }] },
+      entity: { list: [{ id: 1, isActive: true, name: "test", sourceId: 1 }] },
+    });
+    const sourceSelect = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_SOURCE_JA_LABEL,
+    });
+    await user.selectOptions(
+      sourceSelect,
+      await within(sourceSelect).findByRole("option", { name: "test" }),
+    );
+    const entitySelect = screen.getByRole("combobox", {
+      name: import.meta.env.VITE_ENTITY_JA_LABEL,
+    });
+
+    await user.click(entitySelect);
+
+    const options = within(entitySelect).getAllByRole("option");
+    const expected = ["", "test"];
+    options.forEach((option, index) => {
+      expect(option).toHaveTextContent(expected[index]);
+    });
+  });
+
   test("選択肢がない時disabledとなる", () => {
     setup();
 
