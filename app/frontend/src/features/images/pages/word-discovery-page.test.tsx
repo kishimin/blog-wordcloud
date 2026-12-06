@@ -21,6 +21,12 @@ const setup = () => {
   return { user };
 };
 
+test("ヘッダーが表示される", () => {
+  setup();
+
+  expect(screen.getByRole("banner")).toBeVisible();
+});
+
 describe("SourceSelect", () => {
   test("初期取得時Source一覧を取得できる", async () => {
     worker.use(

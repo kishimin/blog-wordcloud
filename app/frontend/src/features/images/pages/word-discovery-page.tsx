@@ -6,6 +6,7 @@ import { WordCloudResult } from "../components/word-cloud-result/word-cloud-resu
 import { WordDiscoveryForm } from "../components/word-discovery-form/word-discovery-form";
 import { wordDiscoveryFormSchema } from "../schemas/word-discovery-form-schema";
 import type { WordDiscoveryFormValues } from "../types/word-discovery-form";
+import { Header } from "@/components/header/header";
 
 export const WordDiscoveryPage = () => {
   const form = useForm<WordDiscoveryFormValues>({
@@ -28,28 +29,32 @@ export const WordDiscoveryPage = () => {
   });
 
   return (
-    <main>
-      <WordDiscoveryForm
-        form={form}
-        entity={{
-          list: entitiesQuery.data ?? [],
-          isLoading: entitiesQuery.isLoading,
-          isError: entitiesQuery.isError,
-        }}
-        source={{
-          list: sourcesQuery.data ?? [],
-          isLoading: sourcesQuery.isLoading,
-          isError: sourcesQuery.isError,
-        }}
-        image={{
-          isPending: imageMutation.isPending,
-          mutate: imageMutation.mutate,
-          reset: imageMutation.reset,
-          isError: imageMutation.isError,
-        }}
-      />
+    <div>
+      <Header />
 
-      <WordCloudResult image={imageMutation.data ?? null} />
-    </main>
+      <main>
+        <WordDiscoveryForm
+          form={form}
+          entity={{
+            list: entitiesQuery.data ?? [],
+            isLoading: entitiesQuery.isLoading,
+            isError: entitiesQuery.isError,
+          }}
+          source={{
+            list: sourcesQuery.data ?? [],
+            isLoading: sourcesQuery.isLoading,
+            isError: sourcesQuery.isError,
+          }}
+          image={{
+            isPending: imageMutation.isPending,
+            mutate: imageMutation.mutate,
+            reset: imageMutation.reset,
+            isError: imageMutation.isError,
+          }}
+        />
+
+        <WordCloudResult image={imageMutation.data ?? null} />
+      </main>
+    </div>
   );
 };
