@@ -125,11 +125,15 @@ export const WordDiscoveryForm = (props: Props) => {
                       }}
                     >
                       <NativeSelectOption value={""}>&nbsp;</NativeSelectOption>
-                      {entity.list.toSorted().map((entity) => (
-                        <NativeSelectOption key={entity.id} value={entity.id}>
-                          {entity.name}
-                        </NativeSelectOption>
-                      ))}
+                      {entity.list
+                        .toSorted((prev, next) =>
+                          prev.name.localeCompare(next.name, "ja"),
+                        )
+                        .map((entity) => (
+                          <NativeSelectOption key={entity.id} value={entity.id}>
+                            {entity.name}
+                          </NativeSelectOption>
+                        ))}
                     </NativeSelect>
                     {(fieldState.invalid || entity.isError) && (
                       <FieldError
