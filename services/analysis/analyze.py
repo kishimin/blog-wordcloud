@@ -5,7 +5,6 @@ from sudachipy import tokenizer
 from sudachipy import dictionary
 from wordcloud import WordCloud
 
-import secrets
 import requests
 import re
 import numpy as np
@@ -37,14 +36,19 @@ STOP_WORDS = [
 ]
 SERVICE_DIRECTORY = Path(__file__).resolve().parent
 INPUT_DIRECTORY = SERVICE_DIRECTORY / "input"
-OUTPUT_DIRECTORY = SERVICE_DIRECTORY / "output"
 WORD_CLOUD_FONT_PATH = str(SERVICE_DIRECTORY / "analysis" / "assets" / "ipaexg.ttf")
 
 
-OUTPUT_TOKEN_RANDOM_BYTES = 32
 COLOR_MAP = "cool"
 BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
+
+
+def to_png_response(word_cloud: WordCloud) -> responses.Response:
+    # Not saved under output/: per-request files were never deleted and filled disk.
+    buffer = io.BytesIO()
+    word_cloud.to_image().save(buffer, format="PNG")
+    return responses.Response(content=buffer.getvalue(), media_type="image/png")
 
 
 @router.get("/{entity_id}")
@@ -156,15 +160,7 @@ def generate_wordcloud(entity_id: int):
             collocations=False,
         )
         word_cloud.generate(word_cloud_text)
-
-        OUTPUT_DIRECTORY.mkdir(exist_ok=True)
-        output_file_token = secrets.token_urlsafe(OUTPUT_TOKEN_RANDOM_BYTES)
-        file_path = str(OUTPUT_DIRECTORY / f"{output_file_token}.png")
-        word_cloud.to_file(filename=file_path)
-
-        image = Image.open(file_path)
-        image.save(file_path)
-        return responses.FileResponse(path=file_path, media_type="image/png")
+        return to_png_response(word_cloud)
 
     except Exception as e:
         raise e
@@ -283,15 +279,7 @@ async def generate_frame_file_wordcloud(
             mask=mask_array,
         )
         word_cloud.generate(word_cloud_text)
-
-        OUTPUT_DIRECTORY.mkdir(exist_ok=True)
-        output_file_token = secrets.token_urlsafe(OUTPUT_TOKEN_RANDOM_BYTES)
-        file_path = str(OUTPUT_DIRECTORY / f"{output_file_token}.png")
-        word_cloud.to_file(filename=file_path)
-
-        image = Image.open(file_path)
-        image.save(file_path)
-        return responses.FileResponse(path=file_path, media_type="image/png")
+        return to_png_response(word_cloud)
 
     except Exception as e:
         raise e
