@@ -1,0 +1,107 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
+import { CopyrightDisclaimerPage } from "./copyright-disclaimer-page";
+
+test("著作権・免責事項の見出しが表示される", () => {
+  render(<CopyrightDisclaimerPage />);
+
+  expect(
+    screen.getByRole("heading", { level: 2, name: "著作権・免責事項" }),
+  ).toBeVisible();
+});
+
+test("ヘッダーが表示される", () => {
+  render(<CopyrightDisclaimerPage />);
+
+  expect(screen.getByRole("banner")).toBeVisible();
+});
+
+describe("本サービスについて", () => {
+  test("非公式のサービスであることが示される", () => {
+    render(<CopyrightDisclaimerPage />);
+
+    const section = screen.getByRole("region", { name: "本サービスについて" });
+
+    expect(
+      within(section).getByText(
+        "Kotogumoは、公開されているブログの文章を分析し、単語の出現傾向をワードクラウドとして可視化する非公式のサービスです。",
+      ),
+    ).toBeVisible();
+  });
+
+  test("公式の関係者ではないことが示される", () => {
+    render(<CopyrightDisclaimerPage />);
+
+    const section = screen.getByRole("region", { name: "本サービスについて" });
+
+    expect(
+      within(section).getByText(
+        "各グループ、所属事務所および公式サイトとは一切関係ありません。",
+      ),
+    ).toBeVisible();
+  });
+});
+
+describe("著作権について", () => {
+  test("権利が正当な権利者に帰属することが示される", () => {
+    render(<CopyrightDisclaimerPage />);
+
+    const section = screen.getByRole("region", { name: "著作権について" });
+
+    expect(
+      within(section).getByText(
+        "分析対象となるブログの文章等に関する著作権その他の権利は、それぞれの正当な権利者に帰属します。",
+      ),
+    ).toBeVisible();
+  });
+
+  test("転載や再配布を目的としないことが示される", () => {
+    render(<CopyrightDisclaimerPage />);
+
+    const section = screen.getByRole("region", { name: "著作権について" });
+
+    expect(
+      within(section).getByText(
+        "本サービスは、ブログのタイトル、文章を分析・可視化することを目的としており、原文の転載や再配布を目的とするものではありません。",
+      ),
+    ).toBeVisible();
+  });
+
+  test("権利上の問題を申し出る窓口が示される", () => {
+    render(<CopyrightDisclaimerPage />);
+
+    const section = screen.getByRole("region", { name: "著作権について" });
+
+    expect(
+      within(section).getByText(
+        "権利上の問題がございましたら、お問い合わせフォームよりご連絡ください。内容を確認のうえ、適切に対応します。",
+      ),
+    ).toBeVisible();
+  });
+});
+
+describe("免責事項", () => {
+  test("正確性や完全性を保証しないことが示される", () => {
+    render(<CopyrightDisclaimerPage />);
+
+    const section = screen.getByRole("region", { name: "免責事項" });
+
+    expect(
+      within(section).getByText(
+        "本サービスで生成されるワードクラウドは、独自の分析処理によるものであり、その正確性や完全性を保証するものではありません。",
+      ),
+    ).toBeVisible();
+  });
+
+  test("予告なく変更または停止する場合があることが示される", () => {
+    render(<CopyrightDisclaimerPage />);
+
+    const section = screen.getByRole("region", { name: "免責事項" });
+
+    expect(
+      within(section).getByText(
+        "また、予告なくサービスの内容を変更したり、提供を停止したりする場合があります。",
+      ),
+    ).toBeVisible();
+  });
+});
