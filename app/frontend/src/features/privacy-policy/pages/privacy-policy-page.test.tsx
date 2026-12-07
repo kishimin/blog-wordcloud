@@ -1,23 +1,31 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { PrivacyPolicyPage } from "./privacy-policy-page";
+import { renderAtRoute } from "@/tests/router";
 
-test("プライバシーポリシーの見出しが表示される", () => {
-  render(<PrivacyPolicyPage />);
+const setup = async () => {
+  renderAtRoute("/privacy-policy");
+
+  // RouterProvider renders the matched route asynchronously, so wait for the
+  // route to finish before each test queries synchronously.
+  await screen.findByRole("banner");
+};
+
+test("プライバシーポリシーの見出しが表示される", async () => {
+  await setup();
 
   expect(
     screen.getByRole("heading", { level: 2, name: "プライバシーポリシー" }),
   ).toBeVisible();
 });
 
-test("ヘッダーが表示される", () => {
-  render(<PrivacyPolicyPage />);
+test("ヘッダーが表示される", async () => {
+  await setup();
 
   expect(screen.getByRole("banner")).toBeVisible();
 });
 
-test("本ポリシーを定める旨が表示される", () => {
-  render(<PrivacyPolicyPage />);
+test("本ポリシーを定める旨が表示される", async () => {
+  await setup();
 
   expect(
     screen.getByText(
@@ -27,8 +35,8 @@ test("本ポリシーを定める旨が表示される", () => {
 });
 
 describe("取得する情報と利用目的", () => {
-  test("取得する情報と利用目的が示される", () => {
-    render(<PrivacyPolicyPage />);
+  test("取得する情報と利用目的が示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", {
       name: "取得する情報と利用目的",
@@ -41,8 +49,8 @@ describe("取得する情報と利用目的", () => {
     ).toBeVisible();
   });
 
-  test("ユーザー登録とログインが不要であることが示される", () => {
-    render(<PrivacyPolicyPage />);
+  test("ユーザー登録とログインが不要であることが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", {
       name: "取得する情報と利用目的",
@@ -58,8 +66,8 @@ describe("取得する情報と利用目的", () => {
 
 describe("外部サービスの利用", () => {
   describe("Google Tag Manager・Google Analytics", () => {
-    test("Cookieで利用状況を収集することが示される", () => {
-      render(<PrivacyPolicyPage />);
+    test("Cookieで利用状況を収集することが示される", async () => {
+      await setup();
 
       const section = screen.getByRole("region", {
         name: "Google Tag Manager・Google Analytics",
@@ -72,8 +80,8 @@ describe("外部サービスの利用", () => {
       ).toBeVisible();
     });
 
-    test("Googleの規約とポリシーへのリンクが表示される", () => {
-      render(<PrivacyPolicyPage />);
+    test("Googleの規約とポリシーへのリンクが表示される", async () => {
+      await setup();
 
       const section = screen.getByRole("region", {
         name: "Google Tag Manager・Google Analytics",
@@ -94,8 +102,8 @@ describe("外部サービスの利用", () => {
   });
 
   describe("Googleフォーム", () => {
-    test("お問い合わせの受付に利用していることが示される", () => {
-      render(<PrivacyPolicyPage />);
+    test("お問い合わせの受付に利用していることが示される", async () => {
+      await setup();
 
       const section = screen.getByRole("region", { name: "Googleフォーム" });
 
@@ -106,8 +114,8 @@ describe("外部サービスの利用", () => {
       ).toBeVisible();
     });
 
-    test("Googleのプライバシーポリシーへのリンクが表示される", () => {
-      render(<PrivacyPolicyPage />);
+    test("Googleのプライバシーポリシーへのリンクが表示される", async () => {
+      await setup();
 
       const section = screen.getByRole("region", { name: "Googleフォーム" });
 
@@ -120,8 +128,8 @@ describe("外部サービスの利用", () => {
   });
 
   describe("Cloudflare Workers", () => {
-    test("通信情報が処理される場合があることが示される", () => {
-      render(<PrivacyPolicyPage />);
+    test("通信情報が処理される場合があることが示される", async () => {
+      await setup();
 
       const section = screen.getByRole("region", {
         name: "Cloudflare Workers",
@@ -134,8 +142,8 @@ describe("外部サービスの利用", () => {
       ).toBeVisible();
     });
 
-    test("Cloudflareのプライバシーポリシーへのリンクが表示される", () => {
-      render(<PrivacyPolicyPage />);
+    test("Cloudflareのプライバシーポリシーへのリンクが表示される", async () => {
+      await setup();
 
       const section = screen.getByRole("region", {
         name: "Cloudflare Workers",
@@ -151,8 +159,8 @@ describe("外部サービスの利用", () => {
 });
 
 describe("個人情報の取り扱い", () => {
-  test("第三者提供を行わないことが示される", () => {
-    render(<PrivacyPolicyPage />);
+  test("第三者提供を行わないことが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "個人情報の取り扱い" });
 
@@ -165,8 +173,8 @@ describe("個人情報の取り扱い", () => {
 });
 
 describe("運営者情報・お問い合わせ", () => {
-  test("運営者が示される", () => {
-    render(<PrivacyPolicyPage />);
+  test("運営者が示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", {
       name: "運営者情報・お問い合わせ",
@@ -177,8 +185,8 @@ describe("運営者情報・お問い合わせ", () => {
     ).toBeVisible();
   });
 
-  test("お問い合わせフォームへのリンクが表示される", () => {
-    render(<PrivacyPolicyPage />);
+  test("お問い合わせフォームへのリンクが表示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", {
       name: "運営者情報・お問い合わせ",
@@ -194,8 +202,8 @@ describe("運営者情報・お問い合わせ", () => {
 });
 
 describe("プライバシーポリシーの変更", () => {
-  test("変更する場合があることが示される", () => {
-    render(<PrivacyPolicyPage />);
+  test("変更する場合があることが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", {
       name: "プライバシーポリシーの変更",
@@ -209,8 +217,8 @@ describe("プライバシーポリシーの変更", () => {
   });
 });
 
-test("制定日が表示される", () => {
-  render(<PrivacyPolicyPage />);
+test("制定日が表示される", async () => {
+  await setup();
 
   expect(screen.getByText("制定日：2026年12月7日")).toBeVisible();
 });

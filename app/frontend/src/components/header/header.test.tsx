@@ -1,24 +1,18 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { Header } from "./header";
-import {
-  createMemoryHistory,
-  createRouter,
-  RouterContextProvider,
-} from "@tanstack/react-router";
-import { routeTree } from "@/routeTree.gen";
+import { renderAtRoute } from "@/tests/router";
 
-const router = createRouter({
-  routeTree,
-  history: createMemoryHistory({ initialEntries: ["/"] }),
-});
+// Header holds a Link, so it cannot render without a router, and RouterProvider
+// discards children so it cannot be handed over on its own. Verify it through
+// the production routeTree, on the home route that renders it.
+const setup = async () => {
+  renderAtRoute("/");
 
-test("Kotogumoのヘディングが表示される", () => {
-  render(
-    <RouterContextProvider router={router}>
-      <Header />
-    </RouterContextProvider>,
-  );
+  await screen.findByRole("banner");
+};
+
+test("Kotogumoのヘディングが表示される", async () => {
+  await setup();
 
   const header = screen.getByRole("banner");
 
@@ -27,8 +21,8 @@ test("Kotogumoのヘディングが表示される", () => {
   ).toBeVisible();
 });
 
-test("Kotogumoのリンクが表示される", () => {
-  render(<Header />);
+test("Kotogumoのリンクが表示される", async () => {
+  await setup();
 
   const header = screen.getByRole("banner");
 
@@ -37,8 +31,8 @@ test("Kotogumoのリンクが表示される", () => {
   ).toHaveAttribute("href", "/");
 });
 
-test("ロゴ画像が表示される", () => {
-  render(<Header />);
+test("ロゴ画像が表示される", async () => {
+  await setup();
 
   const header = screen.getByRole("banner");
 

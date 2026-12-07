@@ -1,28 +1,24 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
 import { describe, expect, test } from "vitest";
-import { WordDiscoveryPage } from "./word-discovery-page";
 import { worker } from "@/mocks/browser";
+import { renderAtRoute } from "@/tests/router";
 
-const setup = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+const setup = async () => {
   const user = userEvent.setup();
 
-  render(
-    <QueryClientProvider client={queryClient}>
-      <WordDiscoveryPage />
-    </QueryClientProvider>,
-  );
+  renderAtRoute("/");
+
+  // RouterProvider renders the matched route asynchronously, so wait for the
+  // route to finish before each test acts on it.
+  await screen.findByRole("banner");
 
   return { user };
 };
 
-test("ヘッダーが表示される", () => {
-  setup();
+test("ヘッダーが表示される", async () => {
+  await setup();
 
   expect(screen.getByRole("banner")).toBeVisible();
 });
@@ -34,7 +30,7 @@ describe("SourceSelect", () => {
         HttpResponse.json([{ id: 1, name: "test" }]),
       ),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -46,13 +42,13 @@ describe("SourceSelect", () => {
     ).toBeVisible();
   });
 
-  test("Source選択の初期値は空である", () => {
+  test("Source選択の初期値は空である", async () => {
     worker.use(
       http.get("*/collectors/sources", () =>
         HttpResponse.json([{ id: 1, name: "test" }]),
       ),
     );
-    setup();
+    await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -82,7 +78,7 @@ describe("SourceSelect", () => {
         ]);
       }),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -131,7 +127,7 @@ describe("SourceSelect", () => {
         return HttpResponse.json(new ArrayBuffer());
       }),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -196,7 +192,7 @@ describe("EntitySelect", () => {
         ]);
       }),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -240,7 +236,7 @@ describe("EntitySelect", () => {
         return HttpResponse.json(new ArrayBuffer());
       }),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -306,7 +302,7 @@ describe("フォーム送信", () => {
         return HttpResponse.json(new ArrayBuffer());
       }),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -342,7 +338,7 @@ describe("フォーム送信", () => {
         HttpResponse.json([{ id: 1, name: "test" }]),
       ),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });
@@ -374,7 +370,7 @@ describe("フォーム送信", () => {
         ]);
       }),
     );
-    const { user } = setup();
+    const { user } = await setup();
     const sourceSelect = screen.getByRole("combobox", {
       name: import.meta.env.VITE_SOURCE_JA_LABEL,
     });

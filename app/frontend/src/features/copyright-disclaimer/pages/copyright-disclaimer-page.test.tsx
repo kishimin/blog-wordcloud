@@ -1,24 +1,32 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { CopyrightDisclaimerPage } from "./copyright-disclaimer-page";
+import { renderAtRoute } from "@/tests/router";
 
-test("著作権・免責事項の見出しが表示される", () => {
-  render(<CopyrightDisclaimerPage />);
+const setup = async () => {
+  renderAtRoute("/copyright-disclaimer");
+
+  // RouterProvider renders the matched route asynchronously, so wait for the
+  // route to finish before each test queries synchronously.
+  await screen.findByRole("banner");
+};
+
+test("著作権・免責事項の見出しが表示される", async () => {
+  await setup();
 
   expect(
     screen.getByRole("heading", { level: 2, name: "著作権・免責事項" }),
   ).toBeVisible();
 });
 
-test("ヘッダーが表示される", () => {
-  render(<CopyrightDisclaimerPage />);
+test("ヘッダーが表示される", async () => {
+  await setup();
 
   expect(screen.getByRole("banner")).toBeVisible();
 });
 
 describe("本サービスについて", () => {
-  test("非公式のサービスであることが示される", () => {
-    render(<CopyrightDisclaimerPage />);
+  test("非公式のサービスであることが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "本サービスについて" });
 
@@ -29,8 +37,8 @@ describe("本サービスについて", () => {
     ).toBeVisible();
   });
 
-  test("公式の関係者ではないことが示される", () => {
-    render(<CopyrightDisclaimerPage />);
+  test("公式の関係者ではないことが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "本サービスについて" });
 
@@ -43,8 +51,8 @@ describe("本サービスについて", () => {
 });
 
 describe("著作権について", () => {
-  test("権利が正当な権利者に帰属することが示される", () => {
-    render(<CopyrightDisclaimerPage />);
+  test("権利が正当な権利者に帰属することが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "著作権について" });
 
@@ -55,8 +63,8 @@ describe("著作権について", () => {
     ).toBeVisible();
   });
 
-  test("転載や再配布を目的としないことが示される", () => {
-    render(<CopyrightDisclaimerPage />);
+  test("転載や再配布を目的としないことが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "著作権について" });
 
@@ -67,8 +75,8 @@ describe("著作権について", () => {
     ).toBeVisible();
   });
 
-  test("権利上の問題を申し出る窓口が示される", () => {
-    render(<CopyrightDisclaimerPage />);
+  test("権利上の問題を申し出る窓口が示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "著作権について" });
 
@@ -81,8 +89,8 @@ describe("著作権について", () => {
 });
 
 describe("免責事項", () => {
-  test("正確性や完全性を保証しないことが示される", () => {
-    render(<CopyrightDisclaimerPage />);
+  test("正確性や完全性を保証しないことが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "免責事項" });
 
@@ -93,8 +101,8 @@ describe("免責事項", () => {
     ).toBeVisible();
   });
 
-  test("予告なく変更または停止する場合があることが示される", () => {
-    render(<CopyrightDisclaimerPage />);
+  test("予告なく変更または停止する場合があることが示される", async () => {
+    await setup();
 
     const section = screen.getByRole("region", { name: "免責事項" });
 
