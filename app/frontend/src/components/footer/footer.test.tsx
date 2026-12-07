@@ -4,18 +4,41 @@ import { Footer } from "./footer";
 
 test("お問い合わせのリンクが表示される", () => {
   render(<Footer />);
-
   const footer = screen.getByRole("contentinfo");
 
   expect(
     within(footer).getByRole("link", {
       name: "お問い合わせ",
     }),
-  ).toBeVisible();
+  ).toHaveAttribute(
+    "href",
+    "https://docs.google.com/forms/d/e/1FAIpQLSeoJgkuxCBKomwTJtICxupxeZFQlJtcPHXtO0MXktBuwZTZzw/viewform?usp=dialog",
+  );
 });
 
-test.todo("著作権・免責事項へのリンクが表示される");
+test("著作権・免責事項へのリンクが表示される", () => {
+  render(<Footer />);
+  const footer = screen.getByRole("contentinfo");
 
-test.todo("プライバシーポリシーへのリンクが表示される");
+  expect(
+    within(footer).getByRole("link", { name: "著作権・免責事項" }),
+  ).toHaveAttribute("href", "/copyright-disclaimer");
+});
 
-test.todo("コピーライトが表示される");
+test("プライバシーポリシーへのリンクが表示される", () => {
+  render(<Footer />);
+  const footer = screen.getByRole("contentinfo");
+
+  expect(
+    within(footer).getByRole("link", { name: "プライバシーポリシー" }),
+  ).toHaveAttribute("href", "/privacy-policy");
+});
+
+test("コピーライトが表示される", () => {
+  render(<Footer />);
+  const footer = screen.getByRole("contentinfo");
+
+  expect(
+    within(footer).getByRole("heading", { name: "© 2026 Kotogumo" }),
+  ).toBeVisible();
+});
