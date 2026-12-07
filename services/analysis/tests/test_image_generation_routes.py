@@ -1,9 +1,10 @@
 import asyncio
-import secrets
+from io import BytesIO
 from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
+from PIL import Image
 
 import analyze as image_by_entity
 import analyze as image_by_frame_file
@@ -35,28 +36,32 @@ class FakeWordCloud:
     def __init__(self, **options):
         self.options = options
         self.generated_text = None
-        self.saved_path = None
         self.__class__.instances.append(self)
 
     def generate(self, text):
         self.generated_text = text
 
+    def to_image(self):
+        return Image.new(
+            "RGB", (self.options.get("width", 4), self.options.get("height", 3))
+        )
+
     def to_file(self, filename):
-        self.saved_path = filename
+        raise AssertionError("Word cloud images must not be written to disk")
 
 
-class FakeImageContext:
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *_):
-        return False
-
-    def save(self, _):
-        pass
+def png_bytes(size):
+    buffer = BytesIO()
+    Image.new("RGB", size).save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
-def prepare_generation(monkeypatch, route_module, tmp_path):
+def decode_png(body):
+    with Image.open(BytesIO(body)) as image:
+        return image.format, image.size
+
+
+def prepare_generation(monkeypatch, route_module):
     requested_urls = []
 
     def fake_get(url):
@@ -94,26 +99,12 @@ def prepare_generation(monkeypatch, route_module, tmp_path):
     monkeypatch.setattr(route_module, "O_MEET_PROTECTION_WORD", "保護語")
     monkeypatch.setattr(route_module, "R_MEET_PROTECTION_WORD", "")
     monkeypatch.setattr(route_module, "MEET_PROTECTION_WORD", "")
-    monkeypatch.setattr(route_module, "OUTPUT_DIRECTORY", tmp_path)
-    monkeypatch.setattr(route_module.Image, "open", lambda _: FakeImageContext())
-    monkeypatch.setattr(secrets, "token_urlsafe", lambda _: "test-token")
-
-    responses = []
-
-    def fake_file_response(path, media_type):
-        response = SimpleNamespace(path=path, media_type=media_type)
-        responses.append(response)
-        return response
-
-    monkeypatch.setattr(route_module.responses, "FileResponse", fake_file_response)
     FakeWordCloud.instances.clear()
-    return requested_urls, responses
+    return requested_urls
 
 
-def test_entity_image_handler_generates_and_returns_png(monkeypatch, tmp_path):
-    requested_urls, responses = prepare_generation(
-        monkeypatch, image_by_entity, tmp_path
-    )
+def test_entity_image_handler_returns_png_without_writing_a_file(monkeypatch):
+    requested_urls = prepare_generation(monkeypatch, image_by_entity)
 
     response = image_by_entity.generate_wordcloud(entity_id=19)
 
@@ -124,30 +115,23 @@ def test_entity_image_handler_generates_and_returns_png(monkeypatch, tmp_path):
     ]
     wordcloud = FakeWordCloud.instances[0]
     assert wordcloud.generated_text == "有効語 Group42Unit7 ExampleEntity 保護語"
-    assert wordcloud.saved_path.endswith("test-token.png")
     assert wordcloud.options["width"] == 1280
     assert wordcloud.options["height"] == 720
-    assert response is responses[0]
-    assert response.path == wordcloud.saved_path
     assert response.media_type == "image/png"
+    assert decode_png(response.body) == ("PNG", (1280, 720))
 
 
 @pytest.mark.parametrize("upload_size", [0, 10 * 1024 * 1024])
-def test_frame_file_handler_uses_uploaded_mask_and_returns_png(
-    monkeypatch, tmp_path, upload_size
+def test_frame_file_handler_uses_uploaded_mask_and_returns_png_without_a_file(
+    monkeypatch, upload_size
 ):
-    requested_urls, responses = prepare_generation(
-        monkeypatch, image_by_frame_file, tmp_path
-    )
-    mask = object()
+    requested_urls = prepare_generation(monkeypatch, image_by_frame_file)
 
     class FakeUpload:
         size = upload_size
 
         async def read(self):
-            return b"image-bytes"
-
-    monkeypatch.setattr(image_by_frame_file.np, "array", lambda _: mask)
+            return png_bytes((5, 2))
 
     response = asyncio.run(
         image_by_frame_file.generate_frame_file_wordcloud(
@@ -157,11 +141,10 @@ def test_frame_file_handler_uses_uploaded_mask_and_returns_png(
 
     assert requested_urls[-1].endswith("/entities/19/records")
     wordcloud = FakeWordCloud.instances[0]
-    assert wordcloud.options["mask"] is mask
+    assert wordcloud.options["mask"].shape == (2, 5, 3)
     assert wordcloud.generated_text == "有効語 Group42Unit7 ExampleEntity 保護語"
-    assert response is responses[0]
-    assert response.path == wordcloud.saved_path
     assert response.media_type == "image/png"
+    assert decode_png(response.body)[0] == "PNG"
 
 
 def test_frame_file_handler_rejects_oversized_upload_before_reading():
