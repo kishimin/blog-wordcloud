@@ -7,7 +7,7 @@ test("nullの時画像が表示されない", () => {
 
   expect(
     screen.queryByRole("img", {
-      name: `${import.meta.env.VITE_ENTITY_JA_LABEL}さんがよく使う言葉を可視化した画像`,
+      name: `${import.meta.env.VITE_ENTITY_JA_LABEL}がよく使う言葉を可視化した画像`,
     }),
   ).not.toBeInTheDocument();
 });
