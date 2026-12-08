@@ -32,7 +32,19 @@ describe("本サービスについて", () => {
 
     expect(
       within(section).getByText(
-        "Kotogumoは、公開されているブログのタイトル、文章を分析し、単語の出現傾向をワードクラウドとして可視化する非公式のサービスです。",
+        "Kotogumoは、公開されているブログのタイトル、文章を単語に分解して品詞を判定し、単語の出現傾向をワードクラウドとして可視化する非公式のサービスです。",
+      ),
+    ).toBeVisible();
+  });
+
+  test("ワードクラウドの説明が示される", async () => {
+    await setup();
+
+    const section = screen.getByRole("region", { name: "本サービスについて" });
+
+    expect(
+      within(section).getByText(
+        "ワードクラウドとは、出現回数の多い単語をより大きく表示することで、よく使われている言葉を一目で把握できるようにした図です。",
       ),
     ).toBeVisible();
   });
