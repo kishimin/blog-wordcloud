@@ -177,7 +177,7 @@ export const PrivacyPolicyPage = () => {
 
       {/* 制定日 is metadata for the whole policy, so it sits outside the
             change-notice region rather than being announced as part of it. */}
-      <p className={"mt-8"}>{"制定日：2026年12月7日"}</p>
+      <p className={"mt-8"}>{"制定日：2026年12月8日"}</p>
     </main>
   );
 };
