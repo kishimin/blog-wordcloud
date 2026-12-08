@@ -1,9 +1,18 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { Footer } from "./footer";
+import { renderAtRoute } from "@/tests/router";
 
-test("お問い合わせのリンクが表示される", () => {
-  render(<Footer />);
+// Footer holds Links, so it cannot render without a router. The root route
+// renders it on every page, so any route reaches it.
+const setup = async () => {
+  renderAtRoute("/");
+
+  await screen.findByRole("contentinfo");
+};
+
+test("お問い合わせのリンクが表示される", async () => {
+  await setup();
+
   const footer = screen.getByRole("contentinfo");
 
   expect(
@@ -16,8 +25,9 @@ test("お問い合わせのリンクが表示される", () => {
   );
 });
 
-test("著作権・免責事項へのリンクが表示される", () => {
-  render(<Footer />);
+test("著作権・免責事項へのリンクが表示される", async () => {
+  await setup();
+
   const footer = screen.getByRole("contentinfo");
 
   expect(
@@ -25,8 +35,9 @@ test("著作権・免責事項へのリンクが表示される", () => {
   ).toHaveAttribute("href", "/copyright-disclaimer");
 });
 
-test("プライバシーポリシーへのリンクが表示される", () => {
-  render(<Footer />);
+test("プライバシーポリシーへのリンクが表示される", async () => {
+  await setup();
+
   const footer = screen.getByRole("contentinfo");
 
   expect(
@@ -34,8 +45,9 @@ test("プライバシーポリシーへのリンクが表示される", () => {
   ).toHaveAttribute("href", "/privacy-policy");
 });
 
-test("コピーライトが表示される", () => {
-  render(<Footer />);
+test("コピーライトが表示される", async () => {
+  await setup();
+
   const footer = screen.getByRole("contentinfo");
 
   expect(
