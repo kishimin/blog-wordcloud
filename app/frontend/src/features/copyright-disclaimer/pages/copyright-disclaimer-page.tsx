@@ -15,7 +15,7 @@ export const CopyrightDisclaimerPage = () => {
 
         <p className={"mt-4"}>
           {
-            "Kotogumoは、公開されているブログのタイトル、文章をもとに、ワードクラウドを生成する非公式のサービスです。"
+            "Kotogumoは、公開されているブログのタイトル、文章をもとにワードクラウドを生成する、ファンが作成した非公式のサービスです。"
           }
         </p>
 
