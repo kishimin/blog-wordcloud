@@ -29,6 +29,18 @@ export const CopyrightDisclaimerPage = () => {
           </p>
         </section>
 
+        <section aria-labelledby={"data-scope"} className={"mt-8"}>
+          <h3 id={"data-scope"} className={"font-medium text-xl"}>
+            {"データの範囲について"}
+          </h3>
+
+          <p className={"mt-4"}>
+            {
+              "一部のブログは途中からの収録となっており、公開されたすべての記事を分析対象としているわけではありません。"
+            }
+          </p>
+        </section>
+
         <section aria-labelledby={"about-copyright"} className={"mt-8"}>
           <h3 id={"about-copyright"} className={"font-medium text-xl"}>
             {"著作権について"}
