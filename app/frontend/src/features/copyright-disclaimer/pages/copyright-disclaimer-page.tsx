@@ -45,6 +45,12 @@ export const CopyrightDisclaimerPage = () => {
               "一部のブログは途中からの収録となっており、公開されたすべての記事を分析対象としているわけではありません。"
             }
           </p>
+
+          <p className={"mt-4"}>
+            {
+              "また、ワードクラウドに表示されるのは名詞、動詞、形容詞などの一部の品詞に限られ、表示される単語数にも上限があります。そのため、分析した記事に現れたすべての単語が表示されるわけではありません。"
+            }
+          </p>
         </section>
 
         <section aria-labelledby={"about-copyright"} className={"mt-8"}>
