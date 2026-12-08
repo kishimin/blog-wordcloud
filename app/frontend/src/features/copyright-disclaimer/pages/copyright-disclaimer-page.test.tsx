@@ -76,6 +76,20 @@ describe("データの範囲について", () => {
       ),
     ).toBeVisible();
   });
+
+  test("表示される単語が限られることが示される", async () => {
+    await setup();
+
+    const section = screen.getByRole("region", {
+      name: "データの範囲について",
+    });
+
+    expect(
+      within(section).getByText(
+        "また、ワードクラウドに表示されるのは名詞、動詞、形容詞などの一部の品詞に限られ、表示される単語数にも上限があります。そのため、分析した記事に現れたすべての単語が表示されるわけではありません。",
+      ),
+    ).toBeVisible();
+  });
 });
 
 describe("著作権について", () => {
