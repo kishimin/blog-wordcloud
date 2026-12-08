@@ -15,6 +15,7 @@ from analysis.config import (
     O_MEET_PROTECTION_WORD,
     R_MEET_PROTECTION_WORD,
     MEET_PROTECTION_WORD,
+    H_FANNAME,
 )
 from analysis.utils.html import remove_html_tag
 from analysis.utils.text_chunks import split_text_by_utf8_bytes
@@ -109,12 +110,13 @@ def generate_wordcloud(entity_id: int):
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
             analysis_text = analysis_text.replace(protected_name, "")
 
-        meet_protection_words = [
+        configured_protected_words = [
             O_MEET_PROTECTION_WORD,
             R_MEET_PROTECTION_WORD,
             MEET_PROTECTION_WORD,
+            H_FANNAME,
         ]
-        for protected_name in meet_protection_words:
+        for protected_name in configured_protected_words:
             if not protected_name:
                 continue
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
@@ -230,12 +232,13 @@ async def generate_frame_file_wordcloud(
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
             analysis_text = analysis_text.replace(protected_name, "")
 
-        meet_protection_words = [
+        configured_protected_words = [
             O_MEET_PROTECTION_WORD,
             R_MEET_PROTECTION_WORD,
             MEET_PROTECTION_WORD,
+            H_FANNAME,
         ]
-        for protected_name in meet_protection_words:
+        for protected_name in configured_protected_words:
             if not protected_name:
                 continue
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
