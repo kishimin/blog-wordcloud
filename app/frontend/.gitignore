@@ -35,6 +35,7 @@ blob-report/
 playwright/.cache/
 *.tsbuildinfo
 .vitest
+.tanstack
 
 # Local environment
 .env
