@@ -2,8 +2,8 @@
 // this page title an h1 would leave two h1 elements in one document.
 export const PrivacyPolicyPage = () => {
   return (
-    <main className={"mx-auto max-w-3xl px-4 py-8 text-left"}>
-      <h2 className={"font-medium text-2xl"}>{"プライバシーポリシー"}</h2>
+    <main className={"mx-auto max-w-3xl px-4 py-8 text-sm text-left"}>
+      <h2 className={"font-medium text-xl"}>{"プライバシーポリシー"}</h2>
 
       <p className={"mt-4"}>
         {
@@ -15,7 +15,7 @@ export const PrivacyPolicyPage = () => {
             region with an accessible name. aria-label would hold a second
             copy of the heading text that could drift from the heading. */}
       <section aria-labelledby={"information-and-purpose"} className={"mt-8"}>
-        <h3 id={"information-and-purpose"} className={"font-medium text-xl"}>
+        <h3 id={"information-and-purpose"} className={"font-medium text-lg"}>
           {"取得する情報と利用目的"}
         </h3>
 
@@ -31,12 +31,12 @@ export const PrivacyPolicyPage = () => {
       </section>
 
       <section aria-labelledby={"external-services"} className={"mt-8"}>
-        <h3 id={"external-services"} className={"font-medium text-xl"}>
+        <h3 id={"external-services"} className={"font-medium text-lg"}>
           {"外部サービスの利用"}
         </h3>
 
         <section aria-labelledby={"google-analytics"} className={"mt-4"}>
-          <h4 id={"google-analytics"} className={"font-medium text-lg"}>
+          <h4 id={"google-analytics"} className={"font-medium text-base"}>
             {"Google Tag Manager・Google Analytics"}
           </h4>
 
@@ -78,7 +78,7 @@ export const PrivacyPolicyPage = () => {
         </section>
 
         <section aria-labelledby={"google-forms"} className={"mt-8"}>
-          <h4 id={"google-forms"} className={"font-medium text-lg"}>
+          <h4 id={"google-forms"} className={"font-medium text-base"}>
             {"Googleフォーム"}
           </h4>
 
@@ -107,7 +107,7 @@ export const PrivacyPolicyPage = () => {
         </section>
 
         <section aria-labelledby={"cloudflare-workers"} className={"mt-8"}>
-          <h4 id={"cloudflare-workers"} className={"font-medium text-lg"}>
+          <h4 id={"cloudflare-workers"} className={"font-medium text-base"}>
             {"Cloudflare Workers"}
           </h4>
 
@@ -131,7 +131,7 @@ export const PrivacyPolicyPage = () => {
       </section>
 
       <section aria-labelledby={"personal-information"} className={"mt-8"}>
-        <h3 id={"personal-information"} className={"font-medium text-xl"}>
+        <h3 id={"personal-information"} className={"font-medium text-lg"}>
           {"個人情報の取り扱い"}
         </h3>
 
@@ -143,7 +143,7 @@ export const PrivacyPolicyPage = () => {
       </section>
 
       <section aria-labelledby={"operator-and-contact"} className={"mt-8"}>
-        <h3 id={"operator-and-contact"} className={"font-medium text-xl"}>
+        <h3 id={"operator-and-contact"} className={"font-medium text-lg"}>
           {"運営者情報・お問い合わせ"}
         </h3>
 
@@ -164,7 +164,7 @@ export const PrivacyPolicyPage = () => {
       </section>
 
       <section aria-labelledby={"policy-changes"} className={"mt-8"}>
-        <h3 id={"policy-changes"} className={"font-medium text-xl"}>
+        <h3 id={"policy-changes"} className={"font-medium text-lg"}>
           {"プライバシーポリシーの変更"}
         </h3>
 

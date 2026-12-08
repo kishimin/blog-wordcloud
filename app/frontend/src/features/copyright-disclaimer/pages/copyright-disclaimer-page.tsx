@@ -2,14 +2,14 @@
 // this page title an h1 would leave two h1 elements in one document.
 export const CopyrightDisclaimerPage = () => {
   return (
-    <main className={"mx-auto max-w-3xl px-4 py-8 text-left"}>
-      <h2 className={"font-medium text-2xl"}>{"著作権・免責事項"}</h2>
+    <main className={"mx-auto max-w-3xl px-4 py-8 text-sm text-left"}>
+      <h2 className={"font-medium text-xl"}>{"著作権・免責事項"}</h2>
 
       {/* aria-labelledby points at the heading so each section becomes a
             region with an accessible name. aria-label would hold a second
             copy of the heading text that could drift from the heading. */}
       <section aria-labelledby={"about-service"} className={"mt-8"}>
-        <h3 id={"about-service"} className={"font-medium text-xl"}>
+        <h3 id={"about-service"} className={"font-medium text-lg"}>
           {"本サービスについて"}
         </h3>
 
@@ -35,7 +35,7 @@ export const CopyrightDisclaimerPage = () => {
       </section>
 
       <section aria-labelledby={"data-scope"} className={"mt-8"}>
-        <h3 id={"data-scope"} className={"font-medium text-xl"}>
+        <h3 id={"data-scope"} className={"font-medium text-lg"}>
           {"データの範囲について"}
         </h3>
 
@@ -53,7 +53,7 @@ export const CopyrightDisclaimerPage = () => {
       </section>
 
       <section aria-labelledby={"about-copyright"} className={"mt-8"}>
-        <h3 id={"about-copyright"} className={"font-medium text-xl"}>
+        <h3 id={"about-copyright"} className={"font-medium text-lg"}>
           {"著作権について"}
         </h3>
 
@@ -77,7 +77,7 @@ export const CopyrightDisclaimerPage = () => {
       </section>
 
       <section aria-labelledby={"disclaimer"} className={"mt-8"}>
-        <h3 id={"disclaimer"} className={"font-medium text-xl"}>
+        <h3 id={"disclaimer"} className={"font-medium text-lg"}>
           {"免責事項"}
         </h3>
 
