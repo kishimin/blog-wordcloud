@@ -4,7 +4,7 @@ export const Footer = () => {
   return (
     <footer>
       <div>
-        <Link to={"/privacy-policy"} className={"underline-offset-2"}>
+        <Link to={"/privacy-policy"} className={"underline underline-offset-2"}>
           {"プライバシーポリシー"}
         </Link>
         <Link to={"/copyright-disclaimer"}>{"著作権・免責事項"}</Link>
