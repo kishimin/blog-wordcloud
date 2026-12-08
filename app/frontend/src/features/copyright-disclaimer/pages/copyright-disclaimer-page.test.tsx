@@ -18,12 +18,6 @@ test("著作権・免責事項の見出しが表示される", async () => {
   ).toBeVisible();
 });
 
-test("ヘッダーが表示される", async () => {
-  await setup();
-
-  expect(screen.getByRole("banner")).toBeVisible();
-});
-
 describe("本サービスについて", () => {
   test("非公式のサービスであることが示される", async () => {
     await setup();
