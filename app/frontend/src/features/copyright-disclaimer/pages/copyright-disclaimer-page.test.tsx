@@ -50,6 +50,22 @@ describe("本サービスについて", () => {
   });
 });
 
+describe("データの範囲について", () => {
+  test("すべての記事を分析対象としていないことが示される", async () => {
+    await setup();
+
+    const section = screen.getByRole("region", {
+      name: "データの範囲について",
+    });
+
+    expect(
+      within(section).getByText(
+        "一部のブログは途中からの収録となっており、公開されたすべての記事を分析対象としているわけではありません。",
+      ),
+    ).toBeVisible();
+  });
+});
+
 describe("著作権について", () => {
   test("権利が正当な権利者に帰属することが示される", async () => {
     await setup();
