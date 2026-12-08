@@ -2,7 +2,7 @@
 // this page title an h1 would leave two h1 elements in one document.
 export const PrivacyPolicyPage = () => {
   return (
-    <main className={"mx-auto max-w-3xl px-4 py-8"}>
+    <main className={"mx-auto max-w-3xl px-4 py-8 text-left"}>
       <h2 className={"font-medium text-2xl"}>{"プライバシーポリシー"}</h2>
 
       <p className={"mt-4"}>
@@ -60,13 +60,17 @@ export const PrivacyPolicyPage = () => {
                 href={
                   "https://marketingplatform.google.com/about/analytics/terms/jp/"
                 }
+                className={"underline underline-offset-2"}
               >
                 {"Googleアナリティクスサービス利用規約"}
               </a>
             </li>
 
             <li>
-              <a href={"https://policies.google.com/"}>
+              <a
+                href={"https://policies.google.com/"}
+                className={"underline underline-offset-2"}
+              >
                 {"Googleポリシーと規約"}
               </a>
             </li>
@@ -92,7 +96,10 @@ export const PrivacyPolicyPage = () => {
 
           <ul className={"mt-4 list-disc pl-6"}>
             <li>
-              <a href={"https://policies.google.com/privacy?hl=ja"}>
+              <a
+                href={"https://policies.google.com/privacy?hl=ja"}
+                className={"underline underline-offset-2"}
+              >
                 {"Google プライバシーポリシー"}
               </a>
             </li>
@@ -112,7 +119,10 @@ export const PrivacyPolicyPage = () => {
 
           <ul className={"mt-4 list-disc pl-6"}>
             <li>
-              <a href={"https://www.cloudflare.com/privacypolicy/"}>
+              <a
+                href={"https://www.cloudflare.com/privacypolicy/"}
+                className={"underline underline-offset-2"}
+              >
                 {"Cloudflare プライバシーポリシー"}
               </a>
             </li>
@@ -145,6 +155,7 @@ export const PrivacyPolicyPage = () => {
             href={
               "https://docs.google.com/forms/d/e/1FAIpQLSeoJgkuxCBKomwTJtICxupxeZFQlJtcPHXtO0MXktBuwZTZzw/viewform"
             }
+            className={"underline underline-offset-2"}
           >
             {"お問い合わせフォーム"}
           </a>

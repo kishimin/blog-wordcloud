@@ -2,7 +2,7 @@
 // this page title an h1 would leave two h1 elements in one document.
 export const CopyrightDisclaimerPage = () => {
   return (
-    <main className={"mx-auto max-w-3xl px-4 py-8"}>
+    <main className={"mx-auto max-w-3xl px-4 py-8 text-left"}>
       <h2 className={"font-medium text-2xl"}>{"著作権・免責事項"}</h2>
 
       {/* aria-labelledby points at the heading so each section becomes a
