@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 export const Footer = () => {
   return (
-    <footer className={"fixed inset-x-0 bottom-0 text-center space-y-2"}>
+    <footer className={"mt-auto text-center space-y-2"}>
       <div className={"space-x-2 text-xs"}>
         <Link to={"/privacy-policy"} className={"underline underline-offset-2"}>
           {"プライバシーポリシー"}
