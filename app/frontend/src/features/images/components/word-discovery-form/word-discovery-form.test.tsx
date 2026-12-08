@@ -291,8 +291,8 @@ describe("順番変更", () => {
       source: { list: [{ id: 1, name: "test" }] },
       entity: {
         list: [
-          { id: 1, isActive: true, name: "test", sourceId: 1 },
-          { id: 2, isActive: true, name: "test2", sourceId: 1 },
+          { id: 1, isActive: true, name: "テスラ", sourceId: 1 },
+          { id: 2, isActive: true, name: "テスト", sourceId: 1 },
         ],
       },
     });
@@ -310,7 +310,7 @@ describe("順番変更", () => {
     await user.click(entitySelect);
 
     const options = within(entitySelect).getAllByRole("option");
-    const expected = ["", "test", "test2"];
+    const expected = ["", "テスト", "テスラ"];
     options.forEach((option, index) => {
       expect(option).toHaveTextContent(expected[index]);
     });
