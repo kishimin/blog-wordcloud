@@ -220,5 +220,5 @@ describe("プライバシーポリシーの変更", () => {
 test("制定日が表示される", async () => {
   await setup();
 
-  expect(screen.getByText("制定日：2026年12月7日")).toBeVisible();
+  expect(screen.getByText("制定日：2026年12月8日")).toBeVisible();
 });
