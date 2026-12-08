@@ -143,6 +143,18 @@ describe("免責事項", () => {
     ).toBeVisible();
   });
 
+  test("意図しない位置で単語が分割される場合があることが示される", async () => {
+    await setup();
+
+    const section = screen.getByRole("region", { name: "免責事項" });
+
+    expect(
+      within(section).getByText(
+        "単語への分解は自動的に行われるため、固有名詞や造語などが意図しない位置で区切られ、本来の語とは異なる形で表示される場合があります。",
+      ),
+    ).toBeVisible();
+  });
+
   test("予告なく変更または停止する場合があることが示される", async () => {
     await setup();
 
