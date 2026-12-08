@@ -1,17 +1,6 @@
-import { Footer } from "@/components/footer/footer";
-import { Header } from "@/components/header/header";
-import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { createRootRoute } from "@tanstack/react-router";
+import { Layout } from "@/components/layout";
 
 export const Route = createRootRoute({
-  component: RootComponent,
+  component: Layout,
 });
-
-function RootComponent() {
-  return (
-    <>
-      <Header />
-      <Outlet />
-      <Footer />
-    </>
-  );
-}
