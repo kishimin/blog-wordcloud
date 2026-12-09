@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("SourceとEntityを選び、表示されたEntityのよく使う言葉をまとめた画像をダウンロードできる", async ({
   page,
-}) => {
+}, testInfo) => {
   await test.step("navigate", async () => {
     await page.goto("/");
   });
@@ -33,9 +33,16 @@ test("SourceとEntityを選び、表示されたEntityのよく使う言葉を�
     ).toBeVisible();
   });
 
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "画像をダウンロード" }).click();
-  const download = await downloadPromise;
+  await test.step("Download Image", async () => {
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "画像をダウンロード" }).click();
+    const download = await downloadPromise;
 
-  expect(download.suggestedFilename()).toMatch(/\.png$/);
+    expect(download.suggestedFilename()).toMatch(/\.png$/);
+  });
+
+  await test.step("Get Media", async () => {
+    const screenshotPath = testInfo.outputPath("screenshot-fullPage.png");
+    await page.screenshot({ path: screenshotPath, fullPage: true });
+  });
 });
