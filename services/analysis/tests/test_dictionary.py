@@ -21,7 +21,9 @@ def shared_tokenizer(tmp_path_factory):
     output.parent.mkdir()
     csv = tmp_path / "terms.csv"
     csv.write_text(
-        "".join(
+        (source / "dict/user_dict.csv").read_text(encoding="utf-8").rstrip()
+        + "\n"
+        + "".join(
             f"{term},4786,4786,5000,{term},名詞,固有名詞,一般,*,*,*,テスト,{term},*,*,*,*,*\n"
             for term in TERMS
         ),
@@ -75,7 +77,7 @@ def test_person_entries_use_compact_names_and_proper_noun_tags():
         assert row[5:8] == ["名詞", "固有名詞", "人名"]
 
 
-def test_given_names_have_matching_full_names():
+def test_given_names_and_full_names_stay_intact(shared_tokenizer):
     source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
     rows = [line.split(",") for line in source.read_text(encoding="utf-8").splitlines()]
     full_names = {row[0] for row in rows if row[7:9] == ["人名", "一般"]}
@@ -84,3 +86,7 @@ def test_given_names_have_matching_full_names():
     assert len(given_names) == len(set(given_names))
     for name in given_names:
         assert any(full != name and full.endswith(name) for full in full_names)
+    for name in full_names | set(given_names):
+        word = shared_tokenizer.tokenize(name + "さん")[0]
+        assert word.surface() == name
+        assert word.dictionary_id() == 1
