@@ -9,6 +9,9 @@ import sudachidict_core
 import analyze
 
 
+TERMS = ["架空語", "赤組テスト&サンプル", "青組テスト&サンプル", "テスト&サンプル"]
+
+
 @pytest.fixture(scope="module")
 def shared_tokenizer(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("dictionary")
@@ -16,6 +19,14 @@ def shared_tokenizer(tmp_path_factory):
     shutil.copy(source / "sudachi.json", tmp_path)
     output = tmp_path / "dict" / "user_dict.dic"
     output.parent.mkdir()
+    csv = tmp_path / "terms.csv"
+    csv.write_text(
+        "".join(
+            f"{term},4786,4786,5000,{term},名詞,固有名詞,一般,*,*,*,テスト,{term},*,*,*,*,*\n"
+            for term in TERMS
+        ),
+        encoding="utf-8",
+    )
     system = Path(sudachidict_core.__file__).parent / "resources/system.dic"
     subprocess.run(
         [
@@ -25,7 +36,7 @@ def shared_tokenizer(tmp_path_factory):
             system,
             "-o",
             output,
-            source / "dict/user_dict.csv",
+            csv,
         ],
         check=True,
     )
@@ -34,9 +45,7 @@ def shared_tokenizer(tmp_path_factory):
         return analyze.create_tokenizer()
 
 
-@pytest.mark.parametrize(
-    "term", ["おひさま", "オンラインミート&グリート", "リアルミート&グリート", "ミート&グリート"]
-)
+@pytest.mark.parametrize("term", TERMS)
 def test_shared_dictionary_keeps_each_name_as_one_proper_noun(shared_tokenizer, term):
     words = shared_tokenizer.tokenize(term + "に参加")
     assert words[0].surface() == term

@@ -74,7 +74,7 @@ def prepare_generation(monkeypatch, route_module):
             {
                 "records": [
                     {
-                        "body": "本文 Group42Unit7 ExampleEntity 保護語 ファン名 https://example.com",
+                        "body": "本文 Group42Unit7 ExampleEntity https://example.com",
                         "title": "見出し",
                     }
                 ]
@@ -96,10 +96,6 @@ def prepare_generation(monkeypatch, route_module):
         lambda config_path: SimpleNamespace(tokenizer=lambda: FakeTokenizer()),
     )
     monkeypatch.setattr(route_module, "WordCloud", FakeWordCloud)
-    monkeypatch.setattr(route_module, "O_MEET_PROTECTION_WORD", "保護語")
-    monkeypatch.setattr(route_module, "R_MEET_PROTECTION_WORD", "")
-    monkeypatch.setattr(route_module, "MEET_PROTECTION_WORD", "")
-    monkeypatch.setattr(route_module, "H_FANNAME", "ファン名", raising=False)
     FakeWordCloud.instances.clear()
     return requested_urls
 
@@ -115,9 +111,7 @@ def test_entity_image_handler_returns_png_without_writing_a_file(monkeypatch):
         f"{image_by_entity.SLOPE_COLLECTOR_URL}/entities/19/records",
     ]
     wordcloud = FakeWordCloud.instances[0]
-    assert (
-        wordcloud.generated_text == "有効語 Group42Unit7 ExampleEntity 保護語 ファン名"
-    )
+    assert wordcloud.generated_text == "有効語 Group42Unit7 ExampleEntity"
     assert wordcloud.options["width"] == 1280
     assert wordcloud.options["height"] == 720
     assert response.media_type == "image/png"
@@ -145,9 +139,7 @@ def test_frame_file_handler_uses_uploaded_mask_and_returns_png_without_a_file(
     assert requested_urls[-1].endswith("/entities/19/records")
     wordcloud = FakeWordCloud.instances[0]
     assert wordcloud.options["mask"].shape == (2, 5, 3)
-    assert (
-        wordcloud.generated_text == "有効語 Group42Unit7 ExampleEntity 保護語 ファン名"
-    )
+    assert wordcloud.generated_text == "有効語 Group42Unit7 ExampleEntity"
     assert response.media_type == "image/png"
     assert decode_png(response.body)[0] == "PNG"
 

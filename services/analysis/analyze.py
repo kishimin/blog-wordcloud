@@ -10,13 +10,7 @@ import re
 import numpy as np
 import io
 
-from analysis.config import (
-    SLOPE_COLLECTOR_URL,
-    O_MEET_PROTECTION_WORD,
-    R_MEET_PROTECTION_WORD,
-    MEET_PROTECTION_WORD,
-    H_FANNAME,
-)
+from analysis.config import SLOPE_COLLECTOR_URL
 from analysis.utils.html import remove_html_tag
 from analysis.utils.text_chunks import split_text_by_utf8_bytes
 
@@ -115,18 +109,6 @@ def generate_wordcloud(entity_id: int):
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
             analysis_text = analysis_text.replace(protected_name, "")
 
-        configured_protected_words = [
-            O_MEET_PROTECTION_WORD,
-            R_MEET_PROTECTION_WORD,
-            MEET_PROTECTION_WORD,
-            H_FANNAME,
-        ]
-        for protected_name in configured_protected_words:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
             r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
@@ -147,7 +129,7 @@ def generate_wordcloud(entity_id: int):
                     word_cloud_terms.append(morpheme.surface())
 
         # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309F]$")
+        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
         word_cloud_terms = [
             term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
         ]
@@ -237,18 +219,6 @@ async def generate_frame_file_wordcloud(
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
             analysis_text = analysis_text.replace(protected_name, "")
 
-        configured_protected_words = [
-            O_MEET_PROTECTION_WORD,
-            R_MEET_PROTECTION_WORD,
-            MEET_PROTECTION_WORD,
-            H_FANNAME,
-        ]
-        for protected_name in configured_protected_words:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
             r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
@@ -269,7 +239,7 @@ async def generate_frame_file_wordcloud(
                     word_cloud_terms.append(morpheme.surface())
 
         # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309F]$")
+        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
         word_cloud_terms = [
             term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
         ]
