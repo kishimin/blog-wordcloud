@@ -61,16 +61,6 @@ def generate_wordcloud(entity_id: int):
         word_cloud_height = 720
         max_words = 100
 
-        sources_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/sources")
-        source_names = []
-        for sources in sources_response.json().values():
-            for source in sources:
-                source_name = source["name"]
-                source_names.append(source_name)
-                # Do not add shorter aliases first; they could split full-name matches.
-                name_without_digits = re.sub(r"\d+$", r"", source_name)
-                source_names.append(name_without_digits)
-
         records_response = requests.get(
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
@@ -86,14 +76,6 @@ def generate_wordcloud(entity_id: int):
 
         # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
         analysis_text = analysis_text.replace("amp;", "")
-
-        protected_names = []
-
-        for protected_name in source_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
 
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
@@ -119,8 +101,6 @@ def generate_wordcloud(entity_id: int):
         word_cloud_terms = [
             term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
         ]
-
-        word_cloud_terms.extend(protected_names)
 
         word_cloud_text = " ".join(word_cloud_terms)
 
@@ -157,16 +137,6 @@ async def generate_frame_file_wordcloud(
         with Image.open(io.BytesIO(uploaded_image_bytes)) as uploaded_image:
             mask_array = np.array(uploaded_image)
 
-        sources_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/sources")
-        source_names = []
-        for sources in sources_response.json().values():
-            for source in sources:
-                source_name = source["name"]
-                source_names.append(source_name)
-                # Do not add shorter aliases first; they could split full-name matches.
-                name_without_digits = re.sub(r"\d+$", r"", source_name)
-                source_names.append(name_without_digits)
-
         records_response = requests.get(
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
@@ -182,14 +152,6 @@ async def generate_frame_file_wordcloud(
 
         # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
         analysis_text = analysis_text.replace("amp;", "")
-
-        protected_names = []
-
-        for protected_name in source_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
 
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
@@ -215,8 +177,6 @@ async def generate_frame_file_wordcloud(
         word_cloud_terms = [
             term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
         ]
-
-        word_cloud_terms.extend(protected_names)
 
         word_cloud_text = " ".join(word_cloud_terms)
 
