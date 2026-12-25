@@ -45,6 +45,11 @@ BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
 
 
+def create_tokenizer():
+    config = SERVICE_DIRECTORY / "sudachi.json"
+    return dictionary.Dictionary(config_path=str(config)).tokenizer()
+
+
 def to_png_response(word_cloud: WordCloud) -> responses.Response:
     # Not saved under output/: per-request files were never deleted and filled disk.
     buffer = io.BytesIO()
@@ -128,7 +133,7 @@ def generate_wordcloud(entity_id: int):
         )
         analysis_text = re.sub(url_pattern, "", analysis_text)
 
-        morphological_tokenizer = dictionary.Dictionary().tokenizer()
+        morphological_tokenizer = create_tokenizer()
 
         split_mode = tokenizer.Tokenizer.SplitMode.C
 
@@ -250,7 +255,7 @@ async def generate_frame_file_wordcloud(
         )
         analysis_text = re.sub(url_pattern, "", analysis_text)
 
-        morphological_tokenizer = dictionary.Dictionary().tokenizer()
+        morphological_tokenizer = create_tokenizer()
 
         split_mode = tokenizer.Tokenizer.SplitMode.C
 

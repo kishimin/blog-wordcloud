@@ -93,7 +93,7 @@ def prepare_generation(monkeypatch, route_module):
     monkeypatch.setattr(
         route_module.dictionary,
         "Dictionary",
-        lambda: SimpleNamespace(tokenizer=lambda: FakeTokenizer()),
+        lambda config_path: SimpleNamespace(tokenizer=lambda: FakeTokenizer()),
     )
     monkeypatch.setattr(route_module, "WordCloud", FakeWordCloud)
     monkeypatch.setattr(route_module, "O_MEET_PROTECTION_WORD", "保護語")
