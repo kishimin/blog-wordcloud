@@ -71,14 +71,6 @@ def generate_wordcloud(entity_id: int):
                 name_without_digits = re.sub(r"\d+$", r"", source_name)
                 source_names.append(name_without_digits)
 
-        entities_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/entities/all")
-        entity_names = []
-        for entities in entities_response.json().values():
-            for entity in entities:
-                # Match names without spaces because posts may omit those spaces.
-                name_without_spaces = entity["name"].replace(" ", "")
-                entity_names.append(name_without_spaces)
-
         records_response = requests.get(
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
@@ -98,12 +90,6 @@ def generate_wordcloud(entity_id: int):
         protected_names = []
 
         for protected_name in source_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
-        for protected_name in entity_names:
             if not protected_name:
                 continue
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
@@ -181,14 +167,6 @@ async def generate_frame_file_wordcloud(
                 name_without_digits = re.sub(r"\d+$", r"", source_name)
                 source_names.append(name_without_digits)
 
-        entities_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/entities/all")
-        entity_names = []
-        for entities in entities_response.json().values():
-            for entity in entities:
-                # Match names without spaces because posts may omit those spaces.
-                name_without_spaces = entity["name"].replace(" ", "")
-                entity_names.append(name_without_spaces)
-
         records_response = requests.get(
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
@@ -208,12 +186,6 @@ async def generate_frame_file_wordcloud(
         protected_names = []
 
         for protected_name in source_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
-        for protected_name in entity_names:
             if not protected_name:
                 continue
             protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
