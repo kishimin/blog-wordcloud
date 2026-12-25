@@ -71,4 +71,16 @@ def test_person_entries_use_compact_names_and_proper_noun_tags():
     for row in people:
         assert row[0] == row[4] == row[12]
         assert not any(char.isspace() for char in row[0])
-        assert row[5:9] == ["名詞", "固有名詞", "人名", "一般"]
+        assert row[8] in {"一般", "名"}
+        assert row[5:8] == ["名詞", "固有名詞", "人名"]
+
+
+def test_given_names_have_matching_full_names():
+    source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
+    rows = [line.split(",") for line in source.read_text(encoding="utf-8").splitlines()]
+    full_names = {row[0] for row in rows if row[7:9] == ["人名", "一般"]}
+    given_names = [row[0] for row in rows if row[7:9] == ["人名", "名"]]
+    assert given_names
+    assert len(given_names) == len(set(given_names))
+    for name in given_names:
+        assert any(full != name and full.endswith(name) for full in full_names)
