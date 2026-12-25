@@ -10,13 +10,7 @@ import re
 import numpy as np
 import io
 
-from analysis.config import (
-    SLOPE_COLLECTOR_URL,
-    O_MEET_PROTECTION_WORD,
-    R_MEET_PROTECTION_WORD,
-    MEET_PROTECTION_WORD,
-    H_FANNAME,
-)
+from analysis.config import SLOPE_COLLECTOR_URL
 from analysis.utils.html import remove_html_tag
 from analysis.utils.text_chunks import split_text_by_utf8_bytes
 
@@ -45,6 +39,11 @@ BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
 
 
+def create_tokenizer():
+    config = SERVICE_DIRECTORY / "sudachi.json"
+    return dictionary.Dictionary(config_path=str(config)).tokenizer()
+
+
 def to_png_response(word_cloud: WordCloud) -> responses.Response:
     # Not saved under output/: per-request files were never deleted and filled disk.
     buffer = io.BytesIO()
@@ -62,24 +61,6 @@ def generate_wordcloud(entity_id: int):
         word_cloud_height = 720
         max_words = 100
 
-        sources_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/sources")
-        source_names = []
-        for sources in sources_response.json().values():
-            for source in sources:
-                source_name = source["name"]
-                source_names.append(source_name)
-                # Do not add shorter aliases first; they could split full-name matches.
-                name_without_digits = re.sub(r"\d+$", r"", source_name)
-                source_names.append(name_without_digits)
-
-        entities_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/entities/all")
-        entity_names = []
-        for entities in entities_response.json().values():
-            for entity in entities:
-                # Match names without spaces because posts may omit those spaces.
-                name_without_spaces = entity["name"].replace(" ", "")
-                entity_names.append(name_without_spaces)
-
         records_response = requests.get(
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
@@ -96,39 +77,13 @@ def generate_wordcloud(entity_id: int):
         # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
         analysis_text = analysis_text.replace("amp;", "")
 
-        protected_names = []
-
-        for protected_name in source_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
-        for protected_name in entity_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
-        configured_protected_words = [
-            O_MEET_PROTECTION_WORD,
-            R_MEET_PROTECTION_WORD,
-            MEET_PROTECTION_WORD,
-            H_FANNAME,
-        ]
-        for protected_name in configured_protected_words:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
             r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
         )
         analysis_text = re.sub(url_pattern, "", analysis_text)
 
-        morphological_tokenizer = dictionary.Dictionary().tokenizer()
+        morphological_tokenizer = create_tokenizer()
 
         split_mode = tokenizer.Tokenizer.SplitMode.C
 
@@ -142,12 +97,10 @@ def generate_wordcloud(entity_id: int):
                     word_cloud_terms.append(morpheme.surface())
 
         # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309F]$")
+        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
         word_cloud_terms = [
             term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
         ]
-
-        word_cloud_terms.extend(protected_names)
 
         word_cloud_text = " ".join(word_cloud_terms)
 
@@ -184,24 +137,6 @@ async def generate_frame_file_wordcloud(
         with Image.open(io.BytesIO(uploaded_image_bytes)) as uploaded_image:
             mask_array = np.array(uploaded_image)
 
-        sources_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/sources")
-        source_names = []
-        for sources in sources_response.json().values():
-            for source in sources:
-                source_name = source["name"]
-                source_names.append(source_name)
-                # Do not add shorter aliases first; they could split full-name matches.
-                name_without_digits = re.sub(r"\d+$", r"", source_name)
-                source_names.append(name_without_digits)
-
-        entities_response = requests.get(url=f"{SLOPE_COLLECTOR_URL}/entities/all")
-        entity_names = []
-        for entities in entities_response.json().values():
-            for entity in entities:
-                # Match names without spaces because posts may omit those spaces.
-                name_without_spaces = entity["name"].replace(" ", "")
-                entity_names.append(name_without_spaces)
-
         records_response = requests.get(
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
@@ -218,39 +153,13 @@ async def generate_frame_file_wordcloud(
         # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
         analysis_text = analysis_text.replace("amp;", "")
 
-        protected_names = []
-
-        for protected_name in source_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
-        for protected_name in entity_names:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
-        configured_protected_words = [
-            O_MEET_PROTECTION_WORD,
-            R_MEET_PROTECTION_WORD,
-            MEET_PROTECTION_WORD,
-            H_FANNAME,
-        ]
-        for protected_name in configured_protected_words:
-            if not protected_name:
-                continue
-            protected_names.extend(re.findall(re.escape(protected_name), analysis_text))
-            analysis_text = analysis_text.replace(protected_name, "")
-
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
             r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
         )
         analysis_text = re.sub(url_pattern, "", analysis_text)
 
-        morphological_tokenizer = dictionary.Dictionary().tokenizer()
+        morphological_tokenizer = create_tokenizer()
 
         split_mode = tokenizer.Tokenizer.SplitMode.C
 
@@ -264,12 +173,10 @@ async def generate_frame_file_wordcloud(
                     word_cloud_terms.append(morpheme.surface())
 
         # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309F]$")
+        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
         word_cloud_terms = [
             term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
         ]
-
-        word_cloud_terms.extend(protected_names)
 
         word_cloud_text = " ".join(word_cloud_terms)
 
