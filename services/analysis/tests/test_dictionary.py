@@ -61,3 +61,14 @@ def test_shared_dictionary_includes_four_group_names_with_short_forms():
     groups = {name for name in names if name.endswith("坂46")}
     assert len(groups) == 4
     assert all(group[:-2] in names for group in groups)
+
+
+def test_person_entries_use_compact_names_and_proper_noun_tags():
+    source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
+    rows = [line.split(",") for line in source.read_text(encoding="utf-8").splitlines()]
+    people = [row for row in rows if row[7] == "人名"]
+    assert people
+    for row in people:
+        assert row[0] == row[4] == row[12]
+        assert not any(char.isspace() for char in row[0])
+        assert row[5:9] == ["名詞", "固有名詞", "人名", "一般"]
