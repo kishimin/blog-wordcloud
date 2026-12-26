@@ -55,6 +55,12 @@ def test_shared_dictionary_keeps_each_name_as_one_proper_noun(shared_tokenizer, 
     assert words[0].part_of_speech()[:2] == ("名詞", "固有名詞")
 
 
+def test_hiragana_group_name_stays_intact(shared_tokenizer):
+    word = shared_tokenizer.tokenize("ひなた坂のライブ")[0]
+    assert word.surface() == "ひなた坂"
+    assert word.dictionary_id() == 1
+
+
 def test_shared_dictionary_includes_four_group_names_with_short_forms():
     source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
     names = {
