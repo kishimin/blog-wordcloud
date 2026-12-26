@@ -5,6 +5,7 @@ from sudachipy import tokenizer
 from sudachipy import dictionary
 from wordcloud import WordCloud
 
+import html
 import requests
 import re
 import numpy as np
@@ -28,6 +29,7 @@ STOP_WORDS = [
     "おり",
     "方",
     "事",
+    "ᶻᶻᶻ",
 ]
 SERVICE_DIRECTORY = Path(__file__).resolve().parent
 INPUT_DIRECTORY = SERVICE_DIRECTORY / "input"
@@ -37,11 +39,44 @@ WORD_CLOUD_FONT_PATH = str(SERVICE_DIRECTORY / "analysis" / "assets" / "ipaexg.t
 COLOR_MAP = "cool"
 BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
+EXCLUDED_SINGLE_CHARACTER = re.compile(r"[\u3040-\u309fA-Za-zＡ-Ｚａ-ｚ]")
+
+
+def prepare_analysis_text(analysis_text: str) -> str:
+    # Decode after stripping tags so escaped brackets cannot hide the enclosed text.
+    analysis_text = html.unescape(analysis_text)
+
+    # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
+    url_pattern = re.compile(
+        r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
+    )
+    return re.sub(url_pattern, "", analysis_text)
 
 
 def create_tokenizer():
     config = SERVICE_DIRECTORY / "sudachi.json"
     return dictionary.Dictionary(config_path=str(config)).tokenizer()
+
+
+def build_word_cloud_text(analysis_text: str) -> str:
+    morphological_tokenizer = create_tokenizer()
+
+    split_mode = tokenizer.Tokenizer.SplitMode.C
+
+    word_cloud_terms = []
+    for text_chunk in split_text_by_utf8_bytes(analysis_text):
+        for morpheme in morphological_tokenizer.tokenize(
+            text=text_chunk, mode=split_mode
+        ):
+            part_of_speech = morpheme.part_of_speech()[0]
+            if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
+                word_cloud_terms.append(morpheme.surface())
+
+    return " ".join(
+        term
+        for term in word_cloud_terms
+        if not EXCLUDED_SINGLE_CHARACTER.fullmatch(term)
+    )
 
 
 def to_png_response(word_cloud: WordCloud) -> responses.Response:
@@ -74,35 +109,9 @@ def generate_wordcloud(entity_id: int):
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
-        # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
-        analysis_text = analysis_text.replace("amp;", "")
+        analysis_text = prepare_analysis_text(analysis_text)
 
-        # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
-        url_pattern = re.compile(
-            r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
-        )
-        analysis_text = re.sub(url_pattern, "", analysis_text)
-
-        morphological_tokenizer = create_tokenizer()
-
-        split_mode = tokenizer.Tokenizer.SplitMode.C
-
-        word_cloud_terms = []
-        for text_chunk in split_text_by_utf8_bytes(analysis_text):
-            for morpheme in morphological_tokenizer.tokenize(
-                text=text_chunk, mode=split_mode
-            ):
-                part_of_speech = morpheme.part_of_speech()[0]
-                if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
-                    word_cloud_terms.append(morpheme.surface())
-
-        # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
-        word_cloud_terms = [
-            term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
-        ]
-
-        word_cloud_text = " ".join(word_cloud_terms)
+        word_cloud_text = build_word_cloud_text(analysis_text)
 
         word_cloud = WordCloud(
             width=word_cloud_width,
@@ -150,35 +159,9 @@ async def generate_frame_file_wordcloud(
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
-        # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
-        analysis_text = analysis_text.replace("amp;", "")
+        analysis_text = prepare_analysis_text(analysis_text)
 
-        # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
-        url_pattern = re.compile(
-            r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
-        )
-        analysis_text = re.sub(url_pattern, "", analysis_text)
-
-        morphological_tokenizer = create_tokenizer()
-
-        split_mode = tokenizer.Tokenizer.SplitMode.C
-
-        word_cloud_terms = []
-        for text_chunk in split_text_by_utf8_bytes(analysis_text):
-            for morpheme in morphological_tokenizer.tokenize(
-                text=text_chunk, mode=split_mode
-            ):
-                part_of_speech = morpheme.part_of_speech()[0]
-                if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
-                    word_cloud_terms.append(morpheme.surface())
-
-        # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
-        word_cloud_terms = [
-            term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
-        ]
-
-        word_cloud_text = " ".join(word_cloud_terms)
+        word_cloud_text = build_word_cloud_text(analysis_text)
 
         word_cloud = WordCloud(
             background_color=BACKGROUND_COLOR,

@@ -55,13 +55,22 @@ def test_shared_dictionary_keeps_each_name_as_one_proper_noun(shared_tokenizer, 
     assert words[0].part_of_speech()[:2] == ("名詞", "固有名詞")
 
 
-def test_shared_dictionary_includes_four_group_names_with_short_forms():
+@pytest.mark.parametrize(
+    "group", ["ひなた坂", "ひなた坂46", "ひらがなけやき", "けやき坂", "けやき坂46"]
+)
+def test_hiragana_group_name_stays_intact(shared_tokenizer, group):
+    word = shared_tokenizer.tokenize(group + "のライブ")[0]
+    assert word.surface() == group
+    assert word.dictionary_id() == 1
+
+
+def test_shared_dictionary_includes_group_names_with_short_forms():
     source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
     names = {
         row.split(",")[0] for row in source.read_text(encoding="utf-8").splitlines()
     }
     groups = {name for name in names if name.endswith("坂46")}
-    assert len(groups) == 4
+    assert {"日向坂46", "櫻坂46", "欅坂46", "乃木坂46"} <= groups
     assert all(group[:-2] in names for group in groups)
 
 
