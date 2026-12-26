@@ -86,6 +86,14 @@ def prepare_generation(monkeypatch, route_module):
                 FakeMorpheme("名詞", "有効語"),
                 FakeMorpheme("助詞", "除外語"),
                 FakeMorpheme("名詞", "あ"),
+                FakeMorpheme("名詞", "A"),
+                FakeMorpheme("名詞", "z"),
+                FakeMorpheme("名詞", "Ａ"),
+                FakeMorpheme("名詞", "ｚ"),
+                FakeMorpheme("名詞", "AI"),
+                FakeMorpheme("名詞", "A型"),
+                FakeMorpheme("名詞", "46"),
+                FakeMorpheme("名詞", "空"),
             ]
 
     monkeypatch.setattr(route_module.requests, "get", fake_get)
@@ -108,7 +116,7 @@ def test_entity_image_handler_returns_png_without_writing_a_file(monkeypatch):
         f"{image_by_entity.SLOPE_COLLECTOR_URL}/entities/19/records",
     ]
     wordcloud = FakeWordCloud.instances[0]
-    assert wordcloud.generated_text == "ExampleEntity 有効語"
+    assert wordcloud.generated_text == "ExampleEntity 有効語 AI A型 46 空"
     assert "ᶻᶻᶻ" in wordcloud.options["stopwords"]
     assert wordcloud.options["width"] == 1280
     assert wordcloud.options["height"] == 720
@@ -137,7 +145,7 @@ def test_frame_file_handler_uses_uploaded_mask_and_returns_png_without_a_file(
     assert requested_urls[-1].endswith("/entities/19/records")
     wordcloud = FakeWordCloud.instances[0]
     assert wordcloud.options["mask"].shape == (2, 5, 3)
-    assert wordcloud.generated_text == "ExampleEntity 有効語"
+    assert wordcloud.generated_text == "ExampleEntity 有効語 AI A型 46 空"
     assert "ᶻᶻᶻ" in wordcloud.options["stopwords"]
     assert response.media_type == "image/png"
     assert decode_png(response.body)[0] == "PNG"
