@@ -5,13 +5,14 @@ from sudachipy import tokenizer
 from sudachipy import dictionary
 from wordcloud import WordCloud
 
+import html
 import requests
 import re
 import numpy as np
 import io
 
 from analysis.config import SLOPE_COLLECTOR_URL
-from analysis.utils.html import decode_html_references, remove_html_tag
+from analysis.utils.html import remove_html_tag
 from analysis.utils.text_chunks import split_text_by_utf8_bytes
 
 router = APIRouter(prefix="/images", tags=["images"])
@@ -38,6 +39,17 @@ WORD_CLOUD_FONT_PATH = str(SERVICE_DIRECTORY / "analysis" / "assets" / "ipaexg.t
 COLOR_MAP = "cool"
 BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
+
+
+def prepare_analysis_text(analysis_text: str) -> str:
+    # Decode after stripping tags so escaped brackets cannot hide the enclosed text.
+    analysis_text = html.unescape(analysis_text)
+
+    # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
+    url_pattern = re.compile(
+        r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
+    )
+    return re.sub(url_pattern, "", analysis_text)
 
 
 def create_tokenizer():
@@ -75,14 +87,7 @@ def generate_wordcloud(entity_id: int):
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
-        # Decode after stripping tags so escaped brackets cannot hide the enclosed text.
-        analysis_text = decode_html_references(analysis_text)
-
-        # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
-        url_pattern = re.compile(
-            r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
-        )
-        analysis_text = re.sub(url_pattern, "", analysis_text)
+        analysis_text = prepare_analysis_text(analysis_text)
 
         morphological_tokenizer = create_tokenizer()
 
@@ -151,14 +156,7 @@ async def generate_frame_file_wordcloud(
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
-        # Decode after stripping tags so escaped brackets cannot hide the enclosed text.
-        analysis_text = decode_html_references(analysis_text)
-
-        # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
-        url_pattern = re.compile(
-            r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
-        )
-        analysis_text = re.sub(url_pattern, "", analysis_text)
+        analysis_text = prepare_analysis_text(analysis_text)
 
         morphological_tokenizer = create_tokenizer()
 
