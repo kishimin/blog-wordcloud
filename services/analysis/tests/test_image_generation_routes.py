@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 from PIL import Image
+from wordcloud import WordCloud
 
 import analyze as image_by_entity
 import analyze as image_by_frame_file
@@ -117,6 +118,10 @@ def test_entity_image_handler_returns_png_without_writing_a_file(monkeypatch):
     ]
     wordcloud = FakeWordCloud.instances[0]
     assert wordcloud.generated_text == "ExampleEntity 有効語 AI A型 46 空"
+    assert WordCloud(**wordcloud.options).process_text("#テスト〜投稿 #tag #tag") == {
+        "#テスト〜投稿": 1,
+        "#tag": 2,
+    }
     assert "ᶻᶻᶻ" in wordcloud.options["stopwords"]
     assert wordcloud.options["width"] == 1280
     assert wordcloud.options["height"] == 720
@@ -146,6 +151,10 @@ def test_frame_file_handler_uses_uploaded_mask_and_returns_png_without_a_file(
     wordcloud = FakeWordCloud.instances[0]
     assert wordcloud.options["mask"].shape == (2, 5, 3)
     assert wordcloud.generated_text == "ExampleEntity 有効語 AI A型 46 空"
+    assert WordCloud(**wordcloud.options).process_text("#テスト〜投稿 #tag #tag") == {
+        "#テスト〜投稿": 1,
+        "#tag": 2,
+    }
     assert "ᶻᶻᶻ" in wordcloud.options["stopwords"]
     assert response.media_type == "image/png"
     assert decode_png(response.body)[0] == "PNG"
