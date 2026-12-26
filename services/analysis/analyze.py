@@ -11,7 +11,7 @@ import numpy as np
 import io
 
 from analysis.config import SLOPE_COLLECTOR_URL
-from analysis.utils.html import remove_html_tag
+from analysis.utils.html import decode_html_references, remove_html_tag
 from analysis.utils.text_chunks import split_text_by_utf8_bytes
 
 router = APIRouter(prefix="/images", tags=["images"])
@@ -75,8 +75,8 @@ def generate_wordcloud(entity_id: int):
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
-        # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
-        analysis_text = analysis_text.replace("amp;", "")
+        # Decode after stripping tags so escaped brackets cannot hide the enclosed text.
+        analysis_text = decode_html_references(analysis_text)
 
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
@@ -151,8 +151,8 @@ async def generate_frame_file_wordcloud(
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
-        # Do not tokenize scraped "&amp;" as "amp"; it represents an ampersand, not a word.
-        analysis_text = analysis_text.replace("amp;", "")
+        # Decode after stripping tags so escaped brackets cannot hide the enclosed text.
+        analysis_text = decode_html_references(analysis_text)
 
         # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
         url_pattern = re.compile(
