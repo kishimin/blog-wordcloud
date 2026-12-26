@@ -40,6 +40,17 @@ export const CopyrightDisclaimerPage = () => {
         </h3>
 
         <p className={"mt-4"}>
+          {"分析対象のブログ記事は、各グループの公式サイトと"}
+          <a
+            href={"https://www.sakamichi.co/"}
+            className={"underline underline-offset-2"}
+          >
+            {"www.sakamichi.co"}
+          </a>
+          {"から取得しています。"}
+        </p>
+
+        <p className={"mt-4"}>
           {
             "一部のブログは途中からの収録となっており、公開されたすべての記事を分析対象としているわけではありません。"
           }

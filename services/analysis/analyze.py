@@ -28,6 +28,7 @@ STOP_WORDS = [
     "おり",
     "方",
     "事",
+    "ᶻᶻᶻ",
 ]
 SERVICE_DIRECTORY = Path(__file__).resolve().parent
 INPUT_DIRECTORY = SERVICE_DIRECTORY / "input"
