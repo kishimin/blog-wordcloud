@@ -1,0 +1,8 @@
+{
+	"name": "kotogumo-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	// The collector is a same-account Worker reached through its public workers.dev URL.
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"keep_vars": true
+}
