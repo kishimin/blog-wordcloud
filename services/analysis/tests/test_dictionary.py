@@ -86,6 +86,22 @@ def test_person_entries_use_compact_names_and_proper_noun_tags():
         assert row[5:8] == ["名詞", "固有名詞", "人名"]
 
 
+def test_hashtags_stay_intact_in_blog_text(shared_tokenizer):
+    source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
+    tags = [
+        line.split(",")[4]
+        for line in source.read_text(encoding="utf-8").splitlines()
+        if line.startswith("#")
+    ]
+    assert tags
+    assert len(tags) == len(set(tags))
+    for tag in tags:
+        word = shared_tokenizer.tokenize(tag + "で感想を送る")[0]
+        assert word.surface() == tag
+        assert word.dictionary_id() == 1
+        assert word.part_of_speech()[:3] == ("名詞", "固有名詞", "一般")
+
+
 def test_given_names_and_full_names_stay_intact(shared_tokenizer):
     source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
     rows = [line.split(",") for line in source.read_text(encoding="utf-8").splitlines()]
