@@ -70,8 +70,8 @@ def prepare_generation(monkeypatch, route_module):
             {
                 "records": [
                     {
-                        "body": "本文 Group42Unit7 ExampleEntity https://example.com",
-                        "title": "見出し",
+                        "body": "本文&lt;Group42Unit7 ExampleEntity https://example.com",
+                        "title": "見出し&gt;A&amp;B",
                     }
                 ]
             }
@@ -79,7 +79,8 @@ def prepare_generation(monkeypatch, route_module):
 
     class FakeTokenizer:
         def tokenize(self, text, mode):
-            assert "ExampleEntity" in text
+            assert "本文<Group42Unit7 ExampleEntity" in text
+            assert "見出し>A&B" in text
             return [
                 FakeMorpheme("名詞", "ExampleEntity"),
                 FakeMorpheme("名詞", "有効語"),
