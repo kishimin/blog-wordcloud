@@ -39,6 +39,7 @@ WORD_CLOUD_FONT_PATH = str(SERVICE_DIRECTORY / "analysis" / "assets" / "ipaexg.t
 COLOR_MAP = "cool"
 BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
+EXCLUDED_SINGLE_CHARACTER = re.compile(r"[\u3040-\u309fA-Za-zＡ-Ｚａ-ｚ]")
 
 
 def prepare_analysis_text(analysis_text: str) -> str:
@@ -102,13 +103,11 @@ def generate_wordcloud(entity_id: int):
                 if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
                     word_cloud_terms.append(morpheme.surface())
 
-        # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
-        word_cloud_terms = [
-            term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
-        ]
-
-        word_cloud_text = " ".join(word_cloud_terms)
+        word_cloud_text = " ".join(
+            term
+            for term in word_cloud_terms
+            if not EXCLUDED_SINGLE_CHARACTER.fullmatch(term)
+        )
 
         word_cloud = WordCloud(
             width=word_cloud_width,
@@ -171,13 +170,11 @@ async def generate_frame_file_wordcloud(
                 if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
                     word_cloud_terms.append(morpheme.surface())
 
-        # Exclude single-hiragana tokens because they add little meaning to the cloud.
-        single_hiragana_pattern = re.compile("^[\u3040-\u309f]$")
-        word_cloud_terms = [
-            term for term in word_cloud_terms if not single_hiragana_pattern.match(term)
-        ]
-
-        word_cloud_text = " ".join(word_cloud_terms)
+        word_cloud_text = " ".join(
+            term
+            for term in word_cloud_terms
+            if not EXCLUDED_SINGLE_CHARACTER.fullmatch(term)
+        )
 
         word_cloud = WordCloud(
             background_color=BACKGROUND_COLOR,
