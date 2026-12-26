@@ -69,6 +69,18 @@ describe("本サービスについて", () => {
 });
 
 describe("データの範囲について", () => {
+  test("ブログの取得元として公式サイトと外部サイトを案内する", async () => {
+    await setup();
+
+    const section = screen.getByRole("region", {
+      name: "データの範囲について",
+    });
+    expect(section).toHaveTextContent("各グループの公式サイト");
+    expect(
+      within(section).getByRole("link", { name: "www.sakamichi.co" }),
+    ).toHaveAttribute("href", "https://www.sakamichi.co/");
+  });
+
   test("すべての記事を分析対象としていないことが示される", async () => {
     await setup();
 
