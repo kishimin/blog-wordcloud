@@ -39,6 +39,8 @@ WORD_CLOUD_FONT_PATH = str(SERVICE_DIRECTORY / "analysis" / "assets" / "ipaexg.t
 COLOR_MAP = "cool"
 BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
+# WordCloud's default pattern drops the hash and splits tags at wave dashes.
+WORD_CLOUD_PATTERN = r"#[\w〜]+|\w[\w']*"
 EXCLUDED_SINGLE_CHARACTER = re.compile(r"[\u3040-\u309fA-Za-zＡ-Ｚａ-ｚ]")
 
 
@@ -121,6 +123,7 @@ def generate_wordcloud(entity_id: int):
             max_words=max_words,
             stopwords=STOP_WORDS,
             colormap=COLOR_MAP,
+            regexp=WORD_CLOUD_PATTERN,
             collocations=False,
         )
         word_cloud.generate(word_cloud_text)
@@ -168,6 +171,7 @@ async def generate_frame_file_wordcloud(
             font_path=WORD_CLOUD_FONT_PATH,
             stopwords=STOP_WORDS,
             colormap=COLOR_MAP,
+            regexp=WORD_CLOUD_PATTERN,
             collocations=False,
             mask=mask_array,
         )
