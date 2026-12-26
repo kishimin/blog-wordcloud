@@ -58,6 +58,27 @@ def create_tokenizer():
     return dictionary.Dictionary(config_path=str(config)).tokenizer()
 
 
+def build_word_cloud_text(analysis_text: str) -> str:
+    morphological_tokenizer = create_tokenizer()
+
+    split_mode = tokenizer.Tokenizer.SplitMode.C
+
+    word_cloud_terms = []
+    for text_chunk in split_text_by_utf8_bytes(analysis_text):
+        for morpheme in morphological_tokenizer.tokenize(
+            text=text_chunk, mode=split_mode
+        ):
+            part_of_speech = morpheme.part_of_speech()[0]
+            if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
+                word_cloud_terms.append(morpheme.surface())
+
+    return " ".join(
+        term
+        for term in word_cloud_terms
+        if not EXCLUDED_SINGLE_CHARACTER.fullmatch(term)
+    )
+
+
 def to_png_response(word_cloud: WordCloud) -> responses.Response:
     # Not saved under output/: per-request files were never deleted and filled disk.
     buffer = io.BytesIO()
@@ -90,24 +111,7 @@ def generate_wordcloud(entity_id: int):
 
         analysis_text = prepare_analysis_text(analysis_text)
 
-        morphological_tokenizer = create_tokenizer()
-
-        split_mode = tokenizer.Tokenizer.SplitMode.C
-
-        word_cloud_terms = []
-        for text_chunk in split_text_by_utf8_bytes(analysis_text):
-            for morpheme in morphological_tokenizer.tokenize(
-                text=text_chunk, mode=split_mode
-            ):
-                part_of_speech = morpheme.part_of_speech()[0]
-                if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
-                    word_cloud_terms.append(morpheme.surface())
-
-        word_cloud_text = " ".join(
-            term
-            for term in word_cloud_terms
-            if not EXCLUDED_SINGLE_CHARACTER.fullmatch(term)
-        )
+        word_cloud_text = build_word_cloud_text(analysis_text)
 
         word_cloud = WordCloud(
             width=word_cloud_width,
@@ -157,24 +161,7 @@ async def generate_frame_file_wordcloud(
 
         analysis_text = prepare_analysis_text(analysis_text)
 
-        morphological_tokenizer = create_tokenizer()
-
-        split_mode = tokenizer.Tokenizer.SplitMode.C
-
-        word_cloud_terms = []
-        for text_chunk in split_text_by_utf8_bytes(analysis_text):
-            for morpheme in morphological_tokenizer.tokenize(
-                text=text_chunk, mode=split_mode
-            ):
-                part_of_speech = morpheme.part_of_speech()[0]
-                if part_of_speech in INCLUDED_PARTS_OF_SPEECH:
-                    word_cloud_terms.append(morpheme.surface())
-
-        word_cloud_text = " ".join(
-            term
-            for term in word_cloud_terms
-            if not EXCLUDED_SINGLE_CHARACTER.fullmatch(term)
-        )
+        word_cloud_text = build_word_cloud_text(analysis_text)
 
         word_cloud = WordCloud(
             background_color=BACKGROUND_COLOR,
