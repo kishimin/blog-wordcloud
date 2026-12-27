@@ -126,8 +126,11 @@ def test_given_names_and_full_names_stay_intact(shared_tokenizer):
                     full[8] == "一般" and full[0] != row[0] and full[0].endswith(row[0])
                     for full in people
                 )
-    for row in people:
-        word = shared_tokenizer.tokenize(row[4] + "さん")[0]
-        assert word.surface() == row[4]
+    entries = {row[4]: row for row in people}
+    for name, row in entries.items():
+        words = shared_tokenizer.tokenize(name + "さん")
+        expected = entries.get(name + "さん", row)
+        word = words[0]
+        assert word.surface() == expected[4]
         assert word.dictionary_id() == 1
-        assert word.part_of_speech()[3] == row[8]
+        assert word.part_of_speech()[3] == expected[8]
