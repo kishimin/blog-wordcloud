@@ -40,7 +40,7 @@ COLOR_MAP = "cool"
 BACKGROUND_COLOR = "white"
 INCLUDED_PARTS_OF_SPEECH = ("名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞")
 # WordCloud's default pattern drops the hash and splits tags at wave dashes.
-WORD_CLOUD_PATTERN = r"#[\w〜]+|\w[\w']*"
+WORD_CLOUD_PATTERN = r"#[\w〜]+|\w[\w']*(?:[&＆]\w[\w']*)*"
 EXCLUDED_SINGLE_CHARACTER = re.compile(r"[\u3040-\u309fA-Za-zＡ-Ｚａ-ｚ]")
 
 
