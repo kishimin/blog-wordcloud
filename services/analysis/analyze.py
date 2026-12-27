@@ -45,9 +45,6 @@ EXCLUDED_SINGLE_CHARACTER = re.compile(r"[\u3040-\u309fA-Za-zＡ-Ｚａ-ｚ]")
 
 
 def prepare_analysis_text(analysis_text: str) -> str:
-    # Decode after stripping tags so escaped brackets cannot hide the enclosed text.
-    analysis_text = html.unescape(analysis_text)
-
     # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
     url_pattern = re.compile(
         r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
@@ -107,7 +104,7 @@ def generate_wordcloud(entity_id: int):
         for records in records_response.json().values():
             for record in records:
                 body = remove_html_tag(record["body"])
-                title = record["title"]
+                title = html.unescape(record["title"])
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
@@ -158,7 +155,7 @@ async def generate_frame_file_wordcloud(
         for records in records_response.json().values():
             for record in records:
                 body = remove_html_tag(record["body"])
-                title = record["title"]
+                title = html.unescape(record["title"])
                 # Keep fields separate because Sudachi could merge words across direct joins.
                 analysis_text += body + " " + title + " "
 
