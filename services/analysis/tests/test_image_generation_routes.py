@@ -108,6 +108,17 @@ def prepare_generation(monkeypatch, route_module):
     return requested_urls
 
 
+def test_word_counts_keep_internal_ampersands_and_leading_hashtags():
+    cloud = WordCloud(regexp=image_by_entity.WORD_CLOUD_PATTERN, collocations=False)
+    assert cloud.process_text(
+        "ミート&グリート オンラインミート＆グリート ミート&グリート & ＆ #テスト〜投稿"
+    ) == {
+        "ミート&グリート": 2,
+        "オンラインミート＆グリート": 1,
+        "#テスト〜投稿": 1,
+    }
+
+
 def test_entity_image_handler_returns_png_without_writing_a_file(monkeypatch):
     requested_urls = prepare_generation(monkeypatch, image_by_entity)
 
