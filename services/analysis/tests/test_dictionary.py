@@ -80,22 +80,57 @@ def test_person_entries_use_compact_names_and_proper_noun_tags():
     people = [row for row in rows if row[7] == "人名"]
     assert people
     for row in people:
-        assert row[0] == row[4] == row[12]
+        assert row[0] == row[4].lower()
+        assert row[4] == row[12]
         assert not any(char.isspace() for char in row[0])
-        assert row[8] in {"一般", "名"}
+        assert row[8] in {"一般", "名", "姓"}
         assert row[5:8] == ["名詞", "固有名詞", "人名"]
+
+
+def test_hashtags_stay_intact_in_blog_text(shared_tokenizer):
+    source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
+    tags = [
+        line.split(",")[4]
+        for line in source.read_text(encoding="utf-8").splitlines()
+        if line.startswith("#")
+    ]
+    assert tags
+    assert len(tags) == len(set(tags))
+    for tag in tags:
+        word = shared_tokenizer.tokenize(tag + "で感想を送る")[0]
+        assert word.surface() == tag
+        assert word.dictionary_id() == 1
+        assert word.part_of_speech()[:3] == ("名詞", "固有名詞", "一般")
 
 
 def test_given_names_and_full_names_stay_intact(shared_tokenizer):
     source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
     rows = [line.split(",") for line in source.read_text(encoding="utf-8").splitlines()]
-    full_names = {row[0] for row in rows if row[7:9] == ["人名", "一般"]}
-    given_names = [row[0] for row in rows if row[7:9] == ["人名", "名"]]
-    assert given_names
-    assert len(given_names) == len(set(given_names))
-    for name in given_names:
-        assert any(full != name and full.endswith(name) for full in full_names)
-    for name in full_names | set(given_names):
-        word = shared_tokenizer.tokenize(name + "さん")[0]
-        assert word.surface() == name
+    people = [row for row in rows if row[7] == "人名"]
+    readings = {row[11] for row in people if row[8] == "一般"}
+    assert len(people) == len({row[0] for row in people})
+    for category in ("姓", "名"):
+        parts = [row for row in people if row[8] == category]
+        assert any(all("ぁ" <= c <= "ゖ" for c in row[0]) for row in parts)
+        for row in parts:
+            if category == "姓":
+                assert any(
+                    full != row[11] and full.startswith(row[11]) for full in readings
+                )
+            elif all("ぁ" <= c <= "ゖ" for c in row[0]):
+                assert any(
+                    full != row[11] and full.endswith(row[11]) for full in readings
+                )
+            else:
+                assert any(
+                    full[8] == "一般" and full[0] != row[0] and full[0].endswith(row[0])
+                    for full in people
+                )
+    entries = {row[4]: row for row in people}
+    for name, row in entries.items():
+        words = shared_tokenizer.tokenize(name + "さん")
+        expected = entries.get(name + "さん", row)
+        word = words[0]
+        assert word.surface() == expected[4]
         assert word.dictionary_id() == 1
+        assert word.part_of_speech()[3] == expected[8]
