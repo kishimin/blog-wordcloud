@@ -44,16 +44,7 @@ WORD_CLOUD_PATTERN = r"#[\w〜]+|\w[\w']*(?:[&＆]\w[\w']*)*"
 EXCLUDED_SINGLE_CHARACTER = re.compile(r"[\u3040-\u309fA-Za-zＡ-Ｚａ-ｚ]")
 
 
-def prepare_analysis_text(records_by_group: dict) -> str:
-    fields = []
-    for records in records_by_group.values():
-        for record in records:
-            fields.append(remove_html_tag(record["body"]))
-            fields.append(html.unescape(record["title"]))
-
-    # Keep fields separate because Sudachi could merge words across direct joins.
-    analysis_text = " ".join(fields)
-
+def prepare_analysis_text(analysis_text: str) -> str:
     # Do not keep URLs: tokenization splits them into unrelated word cloud terms.
     url_pattern = re.compile(
         r"https?:\/\/(?:www\.)?[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[a-zA-Z0-9:?#/@\-._~%!$&'()*+,;=]*)"
@@ -108,7 +99,17 @@ def generate_wordcloud(entity_id: int):
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
 
-        analysis_text = prepare_analysis_text(records_response.json())
+        analysis_text = ""
+
+        for records in records_response.json().values():
+            for record in records:
+                body = remove_html_tag(record["body"])
+                title = html.unescape(record["title"])
+                # Keep fields separate because Sudachi could merge words across direct joins.
+                analysis_text += body + " " + title + " "
+
+        analysis_text = prepare_analysis_text(analysis_text)
+
         word_cloud_text = build_word_cloud_text(analysis_text)
 
         word_cloud = WordCloud(
@@ -149,7 +150,17 @@ async def generate_frame_file_wordcloud(
             url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
         )
 
-        analysis_text = prepare_analysis_text(records_response.json())
+        analysis_text = ""
+
+        for records in records_response.json().values():
+            for record in records:
+                body = remove_html_tag(record["body"])
+                title = html.unescape(record["title"])
+                # Keep fields separate because Sudachi could merge words across direct joins.
+                analysis_text += body + " " + title + " "
+
+        analysis_text = prepare_analysis_text(analysis_text)
+
         word_cloud_text = build_word_cloud_text(analysis_text)
 
         word_cloud = WordCloud(
