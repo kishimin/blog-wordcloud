@@ -1,7 +1,9 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { Context } from "hono";
 import { env } from "hono/adapter";
 import {
 	ParamsSchema,
+	PublicationPeriodSchema,
 	ResponseSchema,
 } from "../../../../schemas/images/images";
 import type { Env } from "../../../../types/env";
@@ -40,12 +42,49 @@ export const getWordCloudImage = createRoute({
 	},
 });
 
-app.openapi(getWordCloudImage, async (c) => {
-	try {
-		const { entityId } = c.req.param();
+export const postWordCloudImage = createRoute({
+	method: "post",
+	path: "/{entityId}",
+	summary: "公開期間を指定してワードクラウドを生成する",
+	description:
+		"開始日と終了日を含む日本時間の公開日で絞り込みます。どちらも省略できます。",
+	request: {
+		params: ParamsSchema,
+		body: {
+			required: true,
+			content: { "application/json": { schema: PublicationPeriodSchema } },
+		},
+	},
+	responses: {
+		...getWordCloudImage.responses,
+		400: { description: "日付または期間が不正です" },
+		422: { description: "対象の記事または単語がありません" },
+	},
+});
 
+app.openapi(getWordCloudImage, (c) =>
+	requestImage(c, c.req.valid("param").entityId, { method: "GET" }),
+);
+
+app.openapi(postWordCloudImage, (c) =>
+	requestImage(c, c.req.valid("param").entityId, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(c.req.valid("json")),
+	}),
+);
+
+async function requestImage(
+	c: Context,
+	entityId: string,
+	options: RequestInit,
+) {
+	try {
 		const { KOTOGUMO_FAST_API_URL } = env<Env>(c);
-		const response = await fetch(`${KOTOGUMO_FAST_API_URL}/images/${entityId}`);
+		const response = await fetch(
+			`${KOTOGUMO_FAST_API_URL}/images/${entityId}`,
+			options,
+		);
 
 		if (!response.ok) {
 			switch (response.status) {
@@ -65,6 +104,6 @@ app.openapi(getWordCloudImage, async (c) => {
 	} catch {
 		return c.json({ message: "外部APIの取得に失敗しました" }, 500);
 	}
-});
+}
 
 export default app;

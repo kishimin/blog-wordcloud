@@ -13,6 +13,25 @@ export const ParamsSchema = z.object({
 		}),
 });
 
+export const PublicationPeriodSchema = z
+	.strictObject({
+		// The first day of year 1 at midnight JST precedes the supported UTC range.
+		from: z.iso
+			.date()
+			.refine((value) => value > "0001-01-01")
+			.optional(),
+		to: z.iso
+			.date()
+			.refine((value) => value >= "0001-01-01")
+			.optional(),
+	})
+	.refine(({ from, to }) => !from || !to || from <= to, {
+		path: ["to"],
+		message: "終了日は開始日以降の日付を指定してください",
+	});
+
+export type PublicationPeriod = z.infer<typeof PublicationPeriodSchema>;
+
 export const ResponseSchema = z
 	.file()
 	.min(1)
