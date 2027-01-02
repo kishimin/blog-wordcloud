@@ -1,4 +1,5 @@
 import type { Entity, Source } from "@kotogumo/schemas/collectors";
+import type { PublicationPeriod } from "@kotogumo/schemas/images";
 import axios from "axios";
 
 export const listSources = (): Promise<Source[]> =>
@@ -13,9 +14,14 @@ export const listEntities = (sourceId: string): Promise<Entity[]> =>
     })
     .then((response) => response.data);
 
-export const fetchImages = (entityId: string): Promise<Blob> =>
+export type ImageRequest = { entityId: string } & PublicationPeriod;
+
+export const fetchImages = ({
+  entityId,
+  ...period
+}: ImageRequest): Promise<Blob> =>
   axios
-    .get<Blob>(`${import.meta.env.VITE_API_URL}/images/${entityId}`, {
+    .post<Blob>(`${import.meta.env.VITE_API_URL}/images/${entityId}`, period, {
       responseType: "blob",
     })
     .then((response) => response.data);
