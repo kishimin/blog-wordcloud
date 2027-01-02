@@ -263,6 +263,7 @@ listens on port 80, mapped to `http://127.0.0.1:8004` in the example above.
 | GET | `/collectors/sources` | List groups as a JSON array. |
 | GET | `/collectors/entities?sourceId={sourceId}` | List members of a group, including their `isActive` status. |
 | GET | `/images/{entityId}` | Return a PNG through Hono. |
+| POST | `/images/{entityId}` | Generate a PNG for an optional publication period. |
 | GET | `/docs/json` | Read the Hono OpenAPI document. |
 | GET | `/docs/ui` | Open the Hono Swagger UI. |
 | GET | `/health` (FastAPI) | Return `{"message":"OK"}` directly from the analysis service. |
@@ -271,7 +272,13 @@ listens on port 80, mapped to `http://127.0.0.1:8004` in the example above.
 
 ### Request Body
 
-Only the FastAPI mask route requires a body. Send it directly to the analysis
+Send `POST /images/8` to Hono with `Content-Type: application/json` and
+`{"from":"2026-01-01","to":"2026-01-31"}` to include both dates in Japan time.
+Omit either date for an open interval, or send `{}` for all articles.
+Invalid dates and reversed ranges return 400. The analysis service must
+support POST; a period without usable words returns 422.
+
+Send the mask directly to the analysis
 service as `multipart/form-data`.
 
 | Field | Required | Default | Description |

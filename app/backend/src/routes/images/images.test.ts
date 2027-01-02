@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import app from "../..";
 
-const postImage = (period: Record<string, unknown>) =>
-	app.request("/images/8", {
+const postImage = (period: Record<string, unknown>, entityId = 8) =>
+	app.request(`/images/${entityId}`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(period),
@@ -15,10 +15,15 @@ test("POST /images/:entityId は指定された期間だけを画像生成APIに
 		port: 0,
 		hostname: "127.0.0.1",
 		async fetch(request) {
+			if (request.url.endsWith("/images/99")) {
+				return new Response("No articles", { status: 422 });
+			}
+			const body: unknown =
+				request.method === "POST" ? await request.json() : undefined;
 			requests.push({
 				method: request.method,
 				url: request.url,
-				body: await request.json(),
+				body,
 			});
 			return new Response(png, { headers: { "Content-Type": "image/png" } });
 		},
@@ -43,6 +48,16 @@ test("POST /images/:entityId は指定された期間だけを画像生成APIに
 				body: period,
 			});
 		}
+		const all = await app.request("/images/8");
+		expect(all.status).toBe(200);
+		expect(requests.shift()).toEqual({
+			method: "GET",
+			url: `${server.url.origin}/images/8`,
+			body: undefined,
+		});
+
+		const empty = await postImage({ from: "2099-01-01" }, 99);
+		expect(empty.status).toBe(422);
 	} finally {
 		if (previous === undefined) delete process.env.KOTOGUMO_FAST_API_URL;
 		else process.env.KOTOGUMO_FAST_API_URL = previous;
