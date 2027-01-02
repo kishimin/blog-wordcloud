@@ -134,3 +134,19 @@ def test_given_names_and_full_names_stay_intact(shared_tokenizer):
         assert word.surface() == expected[4]
         assert word.dictionary_id() == 1
         assert word.part_of_speech()[3] == expected[8]
+
+
+def test_dictionary_registers_both_ampersand_widths(shared_tokenizer):
+    source = analyze.SERVICE_DIRECTORY / "dict/user_dict.csv"
+    entries = {
+        line.split(",")[0] for line in source.read_text(encoding="utf-8").splitlines()
+    }
+    terms = {term for term in entries if "&" in term}
+    assert terms
+    for term in terms:
+        full_width = term.replace("&", "＆")
+        assert full_width in entries
+        for spelling in (term, full_width):
+            word = shared_tokenizer.tokenize(spelling + "に参加")[0]
+            assert word.surface() == spelling
+            assert word.dictionary_id() == 1
