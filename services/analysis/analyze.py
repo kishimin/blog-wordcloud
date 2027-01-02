@@ -1,6 +1,10 @@
-from fastapi import APIRouter, responses, File, UploadFile, HTTPException
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlencode
+
+from fastapi import APIRouter, responses, File, UploadFile, HTTPException
 from PIL import Image
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sudachipy import tokenizer
 from sudachipy import dictionary
 from wordcloud import WordCloud
@@ -85,8 +89,40 @@ def to_png_response(word_cloud: WordCloud) -> responses.Response:
     return responses.Response(content=buffer.getvalue(), media_type="image/png")
 
 
+class PublicationPeriod(BaseModel):
+    """Inclusive publication dates in Japan Standard Time."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Midnight on the first day of year 1 in JST underflows when converted to UTC.
+    from_date: date | None = Field(None, alias="from", gt=date.min)
+    to_date: date | None = Field(None, alias="to")
+
+    @field_validator("from_date", "to_date", mode="before")
+    @classmethod
+    def require_calendar_date(cls, value):
+        # Pydantic also accepts Unix timestamps, which can select a different day in JST.
+        if value is not None and (
+            not isinstance(value, str)
+            or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)
+        ):
+            raise ValueError("Use YYYY-MM-DD for publication dates.")
+        return value
+
+    @model_validator(mode="after")
+    def check_order(self):
+        if self.from_date and self.to_date and self.from_date > self.to_date:
+            raise ValueError("The start date must not be after the end date.")
+        return self
+
+
 @router.get("/{entity_id}")
 def generate_wordcloud(entity_id: int):
+    return generate_wordcloud_for_period(entity_id, PublicationPeriod())
+
+
+@router.post("/{entity_id}")
+def generate_wordcloud_for_period(entity_id: int, period: PublicationPeriod):
     """
     Generate a word cloud image from the records for the requested entity.
     """
@@ -95,22 +131,27 @@ def generate_wordcloud(entity_id: int):
         word_cloud_height = 720
         max_words = 100
 
-        records_response = requests.get(
-            url=f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
-        )
+        url = f"{SLOPE_COLLECTOR_URL}/entities/{entity_id}/records"
+        dates = period.model_dump(mode="json", by_alias=True, exclude_none=True)
+        if dates:
+            url += "?" + urlencode(dates)
+        records_response = requests.get(url=url)
+        records = records_response.json()["records"]
+        if not records:
+            raise HTTPException(status_code=422, detail="No articles in this period.")
 
         analysis_text = ""
-
-        for records in records_response.json().values():
-            for record in records:
-                body = remove_html_tag(record["body"])
-                title = html.unescape(record["title"])
-                # Keep fields separate because Sudachi could merge words across direct joins.
-                analysis_text += body + " " + title + " "
+        for record in records:
+            body = remove_html_tag(record["body"])
+            title = html.unescape(record["title"])
+            # Keep fields separate because Sudachi could merge words across direct joins.
+            analysis_text += body + " " + title + " "
 
         analysis_text = prepare_analysis_text(analysis_text)
 
         word_cloud_text = build_word_cloud_text(analysis_text)
+        if not word_cloud_text.strip():
+            raise HTTPException(status_code=422, detail="No words in this period.")
 
         word_cloud = WordCloud(
             width=word_cloud_width,

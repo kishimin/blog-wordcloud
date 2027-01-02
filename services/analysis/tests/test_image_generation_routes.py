@@ -178,6 +178,14 @@ def test_period_with_no_articles_returns_a_validation_error(monkeypatch):
     assert response.status_code == 422
 
 
+def test_period_with_only_excluded_words_returns_a_validation_error(monkeypatch):
+    prepare_generation(monkeypatch, image_by_entity)
+    monkeypatch.setattr(image_by_entity, "build_word_cloud_text", lambda text: "")
+    response = TestClient(app).post("/images/19", json={"to": "2026-10-07"})
+
+    assert response.status_code == 422
+
+
 def test_entity_image_handler_returns_png_without_writing_a_file(monkeypatch):
     requested_urls = prepare_generation(monkeypatch, image_by_entity)
 

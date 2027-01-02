@@ -267,12 +267,28 @@ listens on port 80, mapped to `http://127.0.0.1:8004` in the example above.
 | GET | `/docs/ui` | Open the Hono Swagger UI. |
 | GET | `/health` (FastAPI) | Return `{"message":"OK"}` directly from the analysis service. |
 | GET | `/images/{entity_id}` (FastAPI) | Generate a standard PNG directly. |
+| POST | `/images/{entity_id}` (FastAPI) | Generate a PNG for a publication period. |
 | POST | `/images/frame-file/{entity_id}` (FastAPI) | Generate a PNG using an uploaded mask. |
 
 ### Request Body
 
-Only the FastAPI mask route requires a body. Send it directly to the analysis
-service as `multipart/form-data`.
+For a standard word cloud, send JSON directly to FastAPI. The following
+request includes posts published from October 1 through October 7 in Japan
+(Asia/Tokyo), including both days.
+
+```http
+POST /images/19 HTTP/1.1
+Content-Type: application/json
+
+{"from":"2026-10-01","to":"2026-10-07"}
+```
+
+Use `YYYY-MM-DD` for each date. Omit either bound for an open-ended period
+or send `{}` for all posts. Invalid dates, a start after the end, and periods
+with no articles or usable words return HTTP 422. The collector must support
+`from` and `to` on `GET /entities/{entity_id}/records`.
+
+For a mask, send the file directly to the analysis service as `multipart/form-data`.
 
 | Field | Required | Default | Description |
 | --- | --- | --- | --- |
