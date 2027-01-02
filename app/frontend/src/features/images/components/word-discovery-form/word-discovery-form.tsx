@@ -2,6 +2,7 @@ import type { Entity, Source } from "@kotogumo/schemas/collectors";
 import type { UseMutateFunction } from "@tanstack/react-query";
 import { CircleExclamationPoint } from "lucide-react";
 import { Controller, type UseFormReturn } from "react-hook-form";
+import type { ImageRequest } from "../../api/word-discovery";
 import type { WordDiscoveryFormValues } from "../../types/word-discovery-form";
 import { DiscoverdWordsButton } from "../discoverd-words-button/discovered-words-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -34,7 +35,7 @@ type Props = {
   image: {
     isPending: boolean;
     isError: boolean;
-    mutate: UseMutateFunction<Blob, Error, string, unknown>;
+    mutate: UseMutateFunction<Blob, Error, ImageRequest, unknown>;
     reset: () => void;
   };
 };
@@ -43,7 +44,7 @@ export const WordDiscoveryForm = (props: Props) => {
   const { entity, form, image, source } = props;
 
   const onSubmit = (data: WordDiscoveryFormValues) => {
-    image.mutate(data.entityId);
+    image.mutate({ entityId: data.entityId, from: data.from, to: data.to });
   };
 
   return (
@@ -148,6 +149,40 @@ export const WordDiscoveryForm = (props: Props) => {
                   </Field>
                 )}
               />
+
+              <FieldSet>
+                <FieldLegend variant="label">公開期間（任意）</FieldLegend>
+                <FieldDescription>
+                  開始日と終了日を含みます（日本時間）。片方だけでも指定できます。両方空欄なら全期間が対象です。
+                </FieldDescription>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {(["from", "to"] as const).map((name) => {
+                    const error = form.formState.errors[name];
+                    return (
+                      <Field key={name} data-invalid={!!error}>
+                        <FieldLabel htmlFor={name}>
+                          {name === "from" ? "開始日" : "終了日"}
+                        </FieldLabel>
+                        <input
+                          id={name}
+                          type="date"
+                          className="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                          aria-invalid={!!error}
+                          aria-describedby={error ? `${name}-error` : undefined}
+                          {...form.register(name, {
+                            setValueAs: (value: string) => value || undefined,
+                            onChange: image.reset,
+                            deps: name === "from" ? "to" : undefined,
+                          })}
+                        />
+                        {error && (
+                          <FieldError id={`${name}-error`} errors={[error]} />
+                        )}
+                      </Field>
+                    );
+                  })}
+                </div>
+              </FieldSet>
 
               <DiscoverdWordsButton isPending={image.isPending} />
             </FieldGroup>

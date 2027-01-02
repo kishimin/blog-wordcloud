@@ -222,7 +222,9 @@ bun run dev --host 127.0.0.1 --port 5173 --strictPort
 
 ### Download a Word Cloud
 
-Select a group, choose a member and submit the form. When the preview appears,
+Select a group and member. Under **公開期間（任意）**, you can set **開始日**
+(start) or **終了日** (end), or both. Dates include the entire selected days
+in Japan time. Leave both blank for all posts. Submit the form, then
 select **画像をダウンロード** to save the PNG.
 
 ### Save an Image from Python
