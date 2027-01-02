@@ -4,9 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 from PIL import Image
 from wordcloud import WordCloud
 
+from main import app
 import analyze as image_by_entity
 import analyze as image_by_frame_file
 
@@ -123,6 +125,57 @@ def test_word_counts_keep_internal_ampersands_and_leading_hashtags():
         "オンラインミート＆グリート": 1,
         "#テスト〜投稿": 1,
     }
+
+
+@pytest.mark.parametrize(
+    ("period", "suffix"),
+    [
+        ({}, ""),
+        ({"from": "2026-10-01"}, "?from=2026-10-01"),
+        ({"to": "2026-10-07"}, "?to=2026-10-07"),
+        ({"from": "2026-10-01", "to": "2026-10-07"}, "?from=2026-10-01&to=2026-10-07"),
+        ({"from": "2026-10-07", "to": "2026-10-07"}, "?from=2026-10-07&to=2026-10-07"),
+    ],
+)
+def test_wordcloud_requests_the_selected_publication_period(
+    monkeypatch, period, suffix
+):
+    urls = prepare_generation(monkeypatch, image_by_entity)
+    response = TestClient(app).post("/images/19", json=period)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert urls == [
+        f"{image_by_entity.SLOPE_COLLECTOR_URL}/entities/19/records{suffix}"
+    ]
+
+
+@pytest.mark.parametrize(
+    "period",
+    [
+        {"from": "2026-02-29"},
+        {"to": "invalid"},
+        {"from": "2026-10-08", "to": "2026-10-07"},
+        {"from": "0001-01-01"},
+        {"from": 0},
+        {"start": "2026-10-01"},
+    ],
+)
+def test_invalid_dates_are_rejected_before_collecting_records(monkeypatch, period):
+    urls = prepare_generation(monkeypatch, image_by_entity)
+    response = TestClient(app).post("/images/19", json=period)
+
+    assert response.status_code == 422
+    assert urls == []
+
+
+def test_period_with_no_articles_returns_a_validation_error(monkeypatch):
+    monkeypatch.setattr(
+        image_by_entity.requests, "get", lambda url: FakeResponse({"records": []})
+    )
+    response = TestClient(app).post("/images/19", json={"from": "2026-10-01"})
+
+    assert response.status_code == 422
 
 
 def test_entity_image_handler_returns_png_without_writing_a_file(monkeypatch):
